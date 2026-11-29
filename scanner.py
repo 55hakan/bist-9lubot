@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import requests as req
 import yfinance as yf
+from tradingview_screener import Query, Column
 
 warnings.filterwarnings("ignore")
 
@@ -416,6 +417,35 @@ def calculate_rsi_most_matrix(
         "blue_cross_red_above_50": blue_cross_red_above_50,
     }
 
+def fetch_bomba_daily_tickers() -> set:
+    try:
+        tv_scan = (
+            Query()
+            .set_markets("turkey")
+            .select(
+                "name", "description", "update_mode", "close", "change",
+                "volume", "TechRating_1D", "Ichimoku.CLine", "Ichimoku.BLine"
+            )
+            .where(
+                Column("change").between(1, 10),
+                Column("volume") > 1000000,
+                Column("MACD.macd").crosses_above(Column("MACD.signal")),
+                Column("Ichimoku.CLine") >= Column("Ichimoku.BLine"),
+                Column("TechRating_1D").isin(["Buy", "StrongBuy"]),
+            )
+            .order_by("name")
+            .limit(500)
+            .get_scanner_data()
+        )[1]
+
+        if tv_scan is None or tv_scan.empty or "name" not in tv_scan.columns:
+            return set()
+
+        return {str(t).strip().upper() for t in tv_scan["name"].dropna()}
+    except Exception as e:
+        print(f"Bomba Günlük TradingView Tarama Hatası: {e}", file=sys.stderr)
+        return set()
+
 # ======================================================================
 # 🧭 TRADINGVIEW TEKNİK ÖZET ÇEKİCİ (GÜNLÜK & HAFTALIK)
 # ======================================================================
@@ -541,6 +571,9 @@ def run_targeted_screener():
 
     s9_hu_d_sade = []
     s11_mav_w_sade = []
+    s7_bomba_d_sade = []
+
+    bomba_tickers = fetch_bomba_daily_tickers()
 
     try:
         for i in range(0, len(BIST_STOCK_LIST), BATCH_SIZE):
@@ -670,6 +703,16 @@ def run_targeted_screener():
                                 s11_mav_w_sade.append((ticker, tv_link, pro_w, "", "W"))
                                 mark_signal_sent(conn, ticker, st_mav_sade)
 
+                    # 7. BOMBA GÜNLÜK
+                    if not df_d.empty and ticker.upper() in bomba_tickers:
+                        st_bomba = "💣 7. BOMBA GÜNLÜK"
+                        if not signal_already_sent(conn, ticker, st_bomba):
+                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                            if pro_d:
+                                s7_bomba_d_sade.append((ticker, tv_link, pro_d, "", "D"))
+                                mark_signal_sent(conn, ticker, st_bomba)
+
             except Exception as e:
                 print(f"Batch Hatası: {e}", file=sys.stderr)
                 traceback.print_exc()
@@ -687,6 +730,7 @@ def run_targeted_screener():
         report_strategy("4️⃣ LEDA HAFTALIK", s7_leda_w_sade)
         report_strategy("5️⃣ HU GÜNLÜK", s9_hu_d_sade)
         report_strategy("6️⃣ MAVİLİM HAFTALIK", s11_mav_w_sade)
+        report_strategy("7️⃣ BOMBA GÜNLÜK", s7_bomba_d_sade)
 
         telegram_gonder("🏁 <b>Pro Tarama Tamamlandı.</b>")
     finally:
