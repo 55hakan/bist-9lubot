@@ -417,6 +417,52 @@ def calculate_rsi_most_matrix(
         "blue_cross_red_above_50": blue_cross_red_above_50,
     }
 
+def check_daily_sari30_macd_below_zero_al(df_daily: pd.DataFrame) -> bool:
+    """
+    Günlük (1G) mumlarda:
+    1) Sarı (Base) son 2 mumda 30 seviyesini yukarı kesmiş olacak.
+    2) MACD 0 altında Sinyal çizgisini yukarı kesmiş olacak.
+    """
+    try:
+        if df_daily is None or len(df_daily) < 35:
+            return False
+        close = df_daily["Close"].astype(float)
+
+        rsi_val = calculate_rsi(close, 14)
+        sma_rsi = rsi_val.rolling(window=3).mean().bfill().ffill()
+        base = sma_rsi.ewm(span=2, adjust=False).mean()
+
+        n_base = len(base)
+        sari_30_yukari_2mum = False
+        for i in range(max(1, n_base - 2), n_base):
+            if float(base.iloc[i]) > 30.0 and float(base.iloc[i - 1]) <= 30.0:
+                sari_30_yukari_2mum = True
+                break
+
+        if not sari_30_yukari_2mum:
+            return False
+
+        exp12 = close.ewm(span=12, adjust=False).mean()
+        exp26 = close.ewm(span=26, adjust=False).mean()
+        macd_line = exp12 - exp26
+        signal_line = macd_line.ewm(span=9, adjust=False).mean()
+
+        n_macd = len(macd_line)
+        macd_alt_0_yukari_kesisim = False
+        for i in range(max(1, n_macd - 2), n_macd):
+            crossed_up = (
+                float(macd_line.iloc[i]) > float(signal_line.iloc[i])
+                and float(macd_line.iloc[i - 1]) <= float(signal_line.iloc[i - 1])
+            )
+            below_zero = float(macd_line.iloc[i]) < 0.0 and float(signal_line.iloc[i]) < 0.0
+            if crossed_up and below_zero:
+                macd_alt_0_yukari_kesisim = True
+                break
+
+        return bool(sari_30_yukari_2mum and macd_alt_0_yukari_kesisim)
+    except Exception:
+        return False
+
 def fetch_bomba_daily_tickers() -> set:
     try:
         tv_scan = (
@@ -572,6 +618,7 @@ def run_targeted_screener():
     s9_hu_d_sade = []
     s11_mav_w_sade = []
     s7_bomba_d_sade = []
+    s_gunluk_sari30_macd0 = []
 
     bomba_tickers = fetch_bomba_daily_tickers()
 
@@ -713,6 +760,16 @@ def run_targeted_screener():
                                 s7_bomba_d_sade.append((ticker, tv_link, pro_d, "", "D"))
                                 mark_signal_sent(conn, ticker, st_bomba)
 
+                    # 📈 GÜNLÜK (1G) SARI 30 KESİŞİM + MACD (<0) SİNYAL YUKARI KESİŞİM AL
+                    if not df_d.empty and check_daily_sari30_macd_below_zero_al(df_d):
+                        st_sari30_macd = "📈 1G SARI (30) KESİŞİM + MACD (<0) AL"
+                        if not signal_already_sent(conn, ticker, st_sari30_macd):
+                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                            if pro_d:
+                                s_gunluk_sari30_macd0.append((ticker, tv_link, pro_d, "📈 Sinyal: AL (1G Sarı>30 & MACD<0)", "D"))
+                                mark_signal_sent(conn, ticker, st_sari30_macd)
+
             except Exception as e:
                 print(f"Batch Hatası: {e}", file=sys.stderr)
                 traceback.print_exc()
@@ -731,6 +788,7 @@ def run_targeted_screener():
         report_strategy("5️⃣ HU GÜNLÜK", s9_hu_d_sade)
         report_strategy("6️⃣ MAVİLİM HAFTALIK", s11_mav_w_sade)
         report_strategy("7️⃣ BOMBA GÜNLÜK", s7_bomba_d_sade)
+        report_strategy("8️⃣ 1G SARI 30 + MACD (<0) AL", s_gunluk_sari30_macd0)
 
         telegram_gonder("🏁 <b>Pro Tarama Tamamlandı.</b>")
     finally:
