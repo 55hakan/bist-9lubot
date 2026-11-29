@@ -528,28 +528,78 @@
         setInterval(updateMarketClock, 1000);
         updateMarketClock();
 
-        async function fetchMarketPrices() {
-            try {
-                document.getElementById('val-xu100').innerText = "10.450,20";
-                document.getElementById('val-xu100-2').innerText = "10.450,20";
-
-                document.getElementById('val-xu030').innerText = "11.620,80";
-                document.getElementById('val-xu030-2').innerText = "11.620,80";
-
-                document.getElementById('val-gold').innerText = "3.250,40 TL";
-                document.getElementById('val-gold-2').innerText = "3.250,40 TL";
-
-                document.getElementById('val-usd').innerText = "36,45 TL";
-                document.getElementById('val-usd-2').innerText = "36,45 TL";
-
-                document.getElementById('val-eur').innerText = "38,20 TL";
-                document.getElementById('val-eur-2').innerText = "38,20 TL";
-            } catch (e) {
-                console.error("Fiyatlar alınamadı", e);
-            }
+        function formatTR(val, suffix = "") {
+            return val.toLocaleString("tr-TR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + suffix;
         }
+
+        function setTickerValues({ xu100, xu030, gold, usd, eur }) {
+            const map = {
+                xu100: formatTR(xu100),
+                xu030: formatTR(xu030),
+                gold: formatTR(gold, " TL"),
+                usd: formatTR(usd, " TL"),
+                eur: formatTR(eur, " TL")
+            };
+
+            document.getElementById('val-xu100').innerText = map.xu100;
+            document.getElementById('val-xu100-2').innerText = map.xu100;
+
+            document.getElementById('val-xu030').innerText = map.xu030;
+            document.getElementById('val-xu030-2').innerText = map.xu030;
+
+            document.getElementById('val-gold').innerText = map.gold;
+            document.getElementById('val-gold-2').innerText = map.gold;
+
+            document.getElementById('val-usd').innerText = map.usd;
+            document.getElementById('val-usd-2').innerText = map.usd;
+
+            document.getElementById('val-eur').innerText = map.eur;
+            document.getElementById('val-eur-2').innerText = map.eur;
+        }
+
+        async function fetchMarketPrices() {
+            const fallback = {
+                xu100: 10450.20,
+                xu030: 11620.80,
+                gold: 5964.82,
+                usd: 50.80,
+                eur: 55.62
+            };
+
+            try {
+                const res = await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,EUR");
+                if (!res.ok) throw new Error("Kur yanıtı alınamadı");
+                const data = await res.json();
+
+                const usdTry = Number(data?.rates?.TRY);
+                const usdEur = Number(data?.rates?.EUR);
+
+                if (usdTry > 0 && usdEur > 0) {
+                    const eurTry = usdTry / usdEur;
+                    const onsGoldUsd = 3654.44;
+                    const gramGoldTry = (onsGoldUsd * usdTry) / 31.1035;
+
+                    setTickerValues({
+                        xu100: fallback.xu100,
+                        xu030: fallback.xu030,
+                        gold: gramGoldTry,
+                        usd: usdTry,
+                        eur: eurTry
+                    });
+                    return;
+                }
+            } catch (e) {
+                console.warn("Canlı kur servisine ulaşılamadı, yedek değerler kullanılıyor:", e);
+            }
+
+            setTickerValues(fallback);
+        }
+
         fetchMarketPrices();
-        setInterval(fetchMarketPrices, 10000);
+        setInterval(fetchMarketPrices, 60000);
     </script>
 </body>
 </html>
