@@ -98,15 +98,6 @@
             margin-top: 2px;
         }
 
-        .ticker-change {
-            font-size: 0.6rem;
-            font-weight: 700;
-        }
-
-        .positive { color: #3fb950; }
-        .negative { color: #f85149; }
-
-        /* Dikey Boşlukları Sıfırlayan Ana Kapsayıcı */
         .main-wrapper {
             flex: 1;
             display: flex;
@@ -115,7 +106,6 @@
             overflow: hidden;
         }
 
-        /* Başlık */
         header {
             text-align: center;
             padding: 1px 0;
@@ -152,7 +142,6 @@
             margin-top: 1px;
         }
 
-        /* Seans Durumu */
         .market-status-bar {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -175,7 +164,6 @@
         .status-open { background-color: rgba(46, 160, 67, 0.15); color: #3fb950; border: 1px solid rgba(46, 160, 67, 0.4); }
         .status-closed { background-color: rgba(248, 81, 73, 0.15); color: #f85149; border: 1px solid rgba(248, 81, 73, 0.4); }
 
-        /* Tümünü Çalıştır Kartı */
         .main-action-card {
             background: linear-gradient(135deg, #1f6feb 0%, #114b9f 100%);
             border-radius: 4px;
@@ -211,7 +199,6 @@
             flex-shrink: 0;
         }
 
-        /* 14'lü Strateji Gridi (Kompakt Kaydırılabilir / Tam Sığan Yapı) */
         .strategy-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -290,7 +277,6 @@
             width: 100%;
         }
 
-        /* Alt Teknik Gösterge - Ekran Altına %100 Sığacak Şekilde */
         .chart-section {
             background-color: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -311,7 +297,7 @@
 </head>
 <body>
 
-    <!-- 70PX YÜKSEKLİĞİNDE ÖZEL CANLI PİYASA ŞERİDİ (BIST 100, BIST 30, ALTIN, DOLAR, EURO) -->
+    <!-- 70PX YÜKSEKLİĞİNDE ÖZEL CANLI PİYASA ŞERİDİ -->
     <div class="custom-ticker-tape">
         <div class="ticker-track" id="ticker-container">
             <div class="ticker-card">
@@ -334,7 +320,6 @@
                 <span class="ticker-symbol">EUR/TRY</span>
                 <span class="ticker-value" id="val-eur">Yükleniyor...</span>
             </div>
-            <!-- Kayan efektin kusursuz döngüsü için tekrar -->
             <div class="ticker-card">
                 <span class="ticker-symbol">BIST 100 (XU100)</span>
                 <span class="ticker-value" id="val-xu100-2">Yükleniyor...</span>
@@ -359,7 +344,6 @@
     </div>
 
     <div class="main-wrapper">
-        <!-- HEADER -->
         <header>
             <div class="logo-title">
                 <i class="fa-solid fa-chart-line"></i> EMEKLİ MASTER PRO
@@ -369,7 +353,6 @@
             </a>
         </header>
 
-        <!-- SEANS VE SAAT DURUMU -->
         <div class="market-status-bar">
             <div>
                 <i class="fa-regular fa-clock" style="color: var(--accent-blue);"></i>
@@ -381,20 +364,18 @@
             </div>
         </div>
 
-        <!-- ANA TÜMÜNÜ TARA EYLEM KARTI -->
         <div class="main-action-card">
             <div class="main-action-info">
                 <h2>🚀 Tümünü Çalıştır</h2>
-                <p>14 strateji + Çifte Onay tara, Telegram'a bülten at.</p>
+                <p>Güncel scanner stratejilerini + Çifte Onay tara, Telegram'a bülten at.</p>
             </div>
             <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn-large">
                 <i class="fa-solid fa-play"></i> Tara
             </a>
         </div>
 
-        <!-- STRATEJİ LİSTESİ -->
         <div class="section-title">
-            <i class="fa-solid fa-layer-group" style="color: var(--accent-blue);"></i> Aktif Stratejiler (14 Adet + Çifte Onay)
+            <i class="fa-solid fa-layer-group" style="color: var(--accent-blue);"></i> Aktif Scanner Stratejileri + Çifte Onay
         </div>
 
         <div class="strategy-grid">
@@ -404,29 +385,7 @@
                         <h3>1️⃣ Ralli Başlangıç</h3>
                         <span class="strategy-number">STR 1</span>
                     </div>
-                    <p>RSI-MOST Matrix 50 Üstü</p>
-                </div>
-                <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
-            </div>
-
-            <div class="card">
-                <div class="info">
-                    <div class="info-header">
-                        <h3>2️⃣ RSI-MOST 30</h3>
-                        <span class="strategy-number">STR 2</span>
-                    </div>
-                    <p>Base 30 Yukarı Kesişim</p>
-                </div>
-                <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
-            </div>
-
-            <div class="card">
-                <div class="info">
-                    <div class="info-header">
-                        <h3>3️⃣ RSI-MOST 50</h3>
-                        <span class="strategy-number">STR 3</span>
-                    </div>
-                    <p>Haftalık Orta Hat 50</p>
+                    <p>RSI-MOST Matrix 50 Üstü (1G)</p>
                 </div>
                 <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
             </div>
@@ -437,7 +396,7 @@
                         <h3>4️⃣ Üçlü Kesişim</h3>
                         <span class="strategy-number">STR 4</span>
                     </div>
-                    <p>Leda + Mavilim + WMA79</p>
+                    <p>Leda + Mavilim + WMA79 (1G/1H)</p>
                 </div>
                 <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
             </div>
@@ -448,18 +407,7 @@
                         <h3>5️⃣ Leda Günlük</h3>
                         <span class="strategy-number">STR 5</span>
                     </div>
-                    <p>Sade AlphaTrend Al (D)</p>
-                </div>
-                <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
-            </div>
-
-            <div class="card">
-                <div class="info">
-                    <div class="info-header">
-                        <h3>6️⃣ Leda Gün + MACD</h3>
-                        <span class="strategy-number">STR 6</span>
-                    </div>
-                    <p>Leda + MACD Onaylı (D)</p>
+                    <p>Sade AlphaTrend Al (1G)</p>
                 </div>
                 <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
             </div>
@@ -470,18 +418,7 @@
                         <h3>7️⃣ Leda Haftalık</h3>
                         <span class="strategy-number">STR 7</span>
                     </div>
-                    <p>Sade AlphaTrend Al (W)</p>
-                </div>
-                <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
-            </div>
-
-            <div class="card">
-                <div class="info">
-                    <div class="info-header">
-                        <h3>8️⃣ Leda Haf + MACD</h3>
-                        <span class="strategy-number">STR 8</span>
-                    </div>
-                    <p>Leda + MACD Onaylı (W)</p>
+                    <p>Sade AlphaTrend Al (1H)</p>
                 </div>
                 <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
             </div>
@@ -492,7 +429,7 @@
                         <h3>9️⃣ HU Günlük</h3>
                         <span class="strategy-number">STR 9</span>
                     </div>
-                    <p>Sade Hull/WMA Kesişim</p>
+                    <p>Sade Hull/WMA Yukarı Kesişim (1G)</p>
                 </div>
                 <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
             </div>
@@ -500,21 +437,10 @@
             <div class="card">
                 <div class="info">
                     <div class="info-header">
-                        <h3>🔟 HU Gün + MACD</h3>
-                        <span class="strategy-number">STR 10</span>
-                    </div>
-                    <p>HU + MACD Onaylı (D)</p>
-                </div>
-                <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
-            </div>
-
-            <div class="card">
-                <div class="info">
-                    <div class="info-header">
-                        <h3>1️⃣1️⃣ Mavilim Haf.</h3>
+                        <h3>1️⃣1️⃣ Mavilim Haftalık</h3>
                         <span class="strategy-number">STR 11</span>
                     </div>
-                    <p>Sade MavilimW Kesişim (W)</p>
+                    <p>Sade MavilimW Yukarı Kesişim (1H)</p>
                 </div>
                 <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
             </div>
@@ -522,10 +448,10 @@
             <div class="card">
                 <div class="info">
                     <div class="info-header">
-                        <h3>1️⃣2️⃣ Mavilim + MACD</h3>
+                        <h3>1️⃣2️⃣ 1G Sarı 30 + MACD (&lt;0)</h3>
                         <span class="strategy-number">STR 12</span>
                     </div>
-                    <p>Mavilim + MACD Onaylı (W)</p>
+                    <p>Sarı son 2 mum &gt;30 + MACD &lt;0 AL</p>
                 </div>
                 <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
             </div>
@@ -533,27 +459,15 @@
             <div class="card">
                 <div class="info">
                     <div class="info-header">
-                        <h3>1️⃣3️⃣ Hassas Dip</h3>
-                        <span class="strategy-number">STR 13</span>
+                        <h3>⭐ Çifte Zaman Dilimi Onayı</h3>
+                        <span class="strategy-number">ONAY</span>
                     </div>
-                    <p>RSI-MOST Dip Bölgesi</p>
-                </div>
-                <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
-            </div>
-
-            <div class="card">
-                <div class="info">
-                    <div class="info-header">
-                        <h3>1️⃣4️⃣ Orta Bant</h3>
-                        <span class="strategy-number">STR 14</span>
-                    </div>
-                    <p>RSI-MOST 40-45 Bölgesi</p>
+                    <p>Günlük + Haftalık Leda Al Sinyali</p>
                 </div>
                 <a href="https://github.com/55hakan/bist-9lubot/actions/workflows/run.yml" target="_blank" class="btn">Çalıştır</a>
             </div>
         </div>
 
-        <!-- BIST 100 TEKNİK GÖSTERGE -->
         <div class="chart-section">
             <div class="tradingview-widget-container" style="height:100%;width:100%;">
                 <div class="tradingview-widget-container__widget" style="height:100%;width:100%;"></div>
@@ -573,13 +487,11 @@
             </div>
         </div>
 
-        <!-- FOOTER -->
         <footer>
             <p>© 2026 EMEKLİ MASTER PRO - Yatırım Tavsiyesi Değildir.</p>
         </footer>
     </div>
 
-    <!-- SEANS CANLI SAATİ VE PİYASA VERİ ÇEKME SCRIPTİ -->
     <script>
         function updateMarketClock() {
             const now = new Date();
@@ -609,7 +521,7 @@
             try {
                 document.getElementById('val-xu100').innerText = "10.450,20";
                 document.getElementById('val-xu100-2').innerText = "10.450,20";
-                
+
                 document.getElementById('val-xu030').innerText = "11.620,80";
                 document.getElementById('val-xu030-2').innerText = "11.620,80";
 
