@@ -20,11 +20,84 @@ TELEGRAM_CHAT_IDS = [CHAT_ID] if CHAT_ID else []
 SELECTED_STRATEGY = os.environ.get("SELECTED_STRATEGY", "Hepsi")
 
 BATCH_SIZE = 50
-DELAY_BETWEEN_BATCHES = 2
+DELAY_BETWEEN_BATCHES = 3
 DB_PATH = "bot_signals.db"
 
 BIST_TICKERS = [
-    "AEFES","AGHOL","AKBNK","AKSA","AKSEN","ALARK","ALFAS","ALTNY","ANSGR","ARCLK","ASELS","ASTOR","AVPGY","BALSU","BERA","BIMAS","BINHO","BRSAN","BRYAT","BSOKE","BTCIM","CANTE","CCOLA","CIMSA","CLEBI","CWENE","DOAS","DOHOL","DSTKF","EFOR","EGEEN","EKGYO","ENERY","ENJSA","ENKAI","EREGL","EUPWR","FENER","FROTO","GARAN","GENIL","GESAN","GLRMK","GRSEL","GRTHO","GSRAY","GUBRF","HALKB","HEKTS","IEYHO","TRENJ","ISCTR","ISMEN","KCAER","KCHOL","KONTR","TRMET","TRALT","KRDMD","KTLEV","KUYAS","LMKDC","MAGEN","MAVI","MGROS","MIATK","MPARK","OBAMS","ODAS","OTKAR","OYAKC","PASEU","PETKM","PGSUS","RALYH","REEDR","SAHOL","SASA","SISE","SKBNK","SMRTG","SOKM","TABGD","TAVHL","TCELL","THYAO","TKFEN","TOASO","TSKB","TTKOM","TTRAK","TUPRS","TUREX","TURSG","ULKER","VAKBN","VESTL","YEOTK","YKBNK","ZOREN","A1CAP","A1YEN","ACSEL","ADEL","ADESE","ADGYO","AFYON","AGESA","AGROT","AGYO","AHGAZ","AHSGY","AKCNS","AKENR","AKFGY","AKFIS","AKFYE","AKGRT","AKMGY","AKSGY","AKSUE","AKYHO","ALBRK","ALCAR","ALCTL","ALGYO","ALKA","ALKIM","ALKLC","ALVES","ANELE","ANGEN","ANHYT","ARASE","ARDYZ","ARENA","ARMGD","ARSAN","ARTMS","ARZUM","ASGYO","ASUZU","ATAGY","ATAKP","ATATP","ATEKS","ATLAS","ATSYH","AVGYO","AVHOL","AVOD","AVTUR","AYCES","AYDEM","AYEN","AYES","AYGAZ","AZTEK","BAGFS","BAHKM","BAKAB","BALAT","BANVT","BARMA","BASCM","BASGZ","BAYRK","BEGYO","BESLR","BEYAZ","BFREN","BIENY","BIGCH","BIGEN","BINBN","BIOEN","BIZIM","BJKAS","BLCYT","BMSCH","BMSTL","BNTAS","BOBET","BORLS","BORSK","BOSSA","BRISA","BRKO","BRKSN","BRKVY","BRLSM","BRMEN","BUCIM","BULGS","BURCE","BURVA","BVSAN","BYDNR","CASA","CATES","CELHA","CEMAS","CEMTS","CEMZY","CEOEM","CGCAM","CMBTN","CMENT","CONSE","COSMO","CRDFA","CRFSA","CUSAN","CVKMD","TRHOL","DAGI","DAPGM","DARDL","DCTTR","DENGE","DERHL","DERIM","DESA","DESPC","DEVA","DGATE","DGGYO","DGNMO","DIRIT","DITAS","DMRGD","DMSAS","DNISI","BIGTK","DOCO","DOFER","DOGUB","DOKTA","DURDO","DURKN","DYOBY","DZGYO","EBEBK","ECILC","ECZYT","EDATA","EDIP","EGEGY","EGEPO","EGGUB","EGPRO","EGSER","EKIZ","EKOS","EKSUN","ELITE","EMKEL","EMNIS","ENDAE","ENSRI","ENTRA","EPLAS","ERBOS","ERCB","ERSU","ESCAR","ESCOM","ESEN","ETILR","ETYAT","EUHOL","EUKYO","EUREN","EUYO","EYGYO","FADE","FLAP","FMIZP","FONET","FORMT","FORTE","FRIGO","FZLGY","GARFA","GEDIK","GEDZA","GENTS","GEREL","GIPTA","GLBMD","GLCVY","GLRYH","GLYHO","GMTAS","GOKNR","GOLTS","GOODY","GOZDE","GRNYO","GSDDE","GSDHO","GUNDG","GWIND","GZNMI","HATEK","HATSN","HDFGS","HEDEF","HKTM","HLGYO","HOROZ","HRKET","HTTBT","HUBVC","HUNER","HURGZ","ICBCT","ICUGS","IDGYO","IHAAS","IHEVA","IHGZT","IHLAS","IHLGM","IHYAY","IMASM","INDES","INFO","INGRM","INTEK","INTEM","INVEO","INVES","ISATR","ISBIR","ISBTR","ISDMR","ISFIN","ISGSY","ISGYO","ISKPL","ISKUR","ISSEN","ISYAT","IZENR","IZFAS","IZINV","IZMDC","JANTS","KAPLM","KAREL","KARSN","KARTN","KATMR","KAYSE","KBORU","KENT","KERVN","KFEIN","KGYO","KIMMR","KLGYO","KLKIM","KLMSN","KLNMA","KLRHO","KLSER","KLSYN","KLYPV","KMPUR","KNFRT","KOCMT","KONKA","KONYA","KOPOL","KORDS","KOTON","KRDMA","KRDMB","KRGYO","KRONT","KRPLS","KRSTL","KRTEK","KRVGD","KSTUR","KTSKR","KUTPO","KUVVA","KZBGY","KZGYO","LIDER","LIDFA","LILAK","LINK","LKMNH","LOGO","LRSHO","LUKSK","LYDHO","LYDYE","MAALT","MACKO","MAKIM","MAKTK","MANAS","MARBL","MARTI","MEDTR","MEGAP","MEGMT","MEKAG","MEPET","MERCN","MERIT","MERKO","METRO","MHRGY","MMCAS","MNDRS","MNDTR","MOBTL","MOGAN","MOPAS","MRGYO","MRSHL","MSGYO","MTRKS","MTRYO","MZHLD","NATEN","NETAS","NIBAS","NTGAZ","NTHOL","NUGYO","NUHCM","OBASE","ODINE","OFSYM","ONCSM","ONRYT","OPK30","OPX30","ORCAY","ORGE","ORMA","OSMEN","OSTIM","OTTO","OYAYO","OYLUM","OYYAT","OZATD","OZGYO","OZKGY","OZRDN","OZSUB","OZYSR","PAGYO","PAMEL","PAPIL","PARSN","PATEK","PCILT","PEKGY","PENGD","PENTA","PETUN","PINSU","PKART","PKENT","PLTUR","PNLSN","PNSUT","POLHO","POLTK","PRDGS","PRKAB","PRKME","PRZMA","PSDTC","PSGYO","QNBFK","QNBTR","QTEMZ","QUAGR","RAYSG","RGYAS","RNPOL","RODRG","RTALB","RUBNS","RUZYE","RYGYO","RYSAS","SAFKR","SAMAT","SANEL","SANFM","SANKO","SARKY","SAYAS","SDTTR","SEGMN","SEGYO","SEKFK","SEKUR","SELEC","SELVA","SERNT","SEYKM","SILVR","SKTAS","SKYLP","SKYMD","SMART","SMRVA","SNGYO","SNICA","GATEG","SNPAM","SODSN","SOKE","SONME","SRVGY","SUMAS","SUNTK","SURGY","SUWEN","TARKM","TATEN","TATGD","TBORG","TCKRC","TDGYO","TEHOL","TEKTU","TERA","TEZOL","TGSAS","TKNSA","TLMAN","TMPOL","TMSN","TNZTP","TRCAS","TRGYO","TRILC","TSGYO","TSPOR","TUCLK","TUKAS","TURGG","UFUK","ULAS","ULUFA","ULUSE","ULUUN","UNLU","USAK","USDTR","VAKFN","VAKKO","VANGD","VBTYZ","VERTU","VERUS","VESBE","VKFYO","VKGYO","VKING","VRGYO","VSNMD","YAPRK","YATAS","YAYLA","YBTAS","YESIL","YGGYO","YIGIT","YKSLN","YONGA","YUNSA","YYAPI","YYLGD","ZEDUR","ZRGYO"
+    "AEFES","AGHOL","AKBNK","AKSA","AKSEN","ALARK","ALFAS","ALTNY",
+    "ANSGR","ARCLK","ASELS","ASTOR","AVPGY","BALSU","BERA","BIMAS",
+    "BINHO","BRSAN","BRYAT","BSOKE","BTCIM","CANTE","CCOLA","CIMSA",
+    "CLEBI","CWENE","DOAS","DOHOL","DSTKF","EFOR","EGEEN","EKGYO",
+    "ENERY","ENJSA","ENKAI","EREGL","EUPWR","FENER","FROTO","GARAN",
+    "GENIL","GESAN","GLRMK","GRSEL","GRTHO","GSRAY","GUBRF","HALKB",
+    "HEKTS","IEYHO","TRENJ","ISCTR","ISMEN","KCAER","KCHOL","KONTR",
+    "TRMET","TRALT","KRDMD","KTLEV","KUYAS","LMKDC","MAGEN","MAVI",
+    "MGROS","MIATK","MPARK","OBAMS","ODAS","OTKAR","OYAKC","PASEU",
+    "PETKM","PGSUS","RALYH","REEDR","SAHOL","SASA","SISE","SKBNK",
+    "SMRTG","SOKM","TABGD","TAVHL","TCELL","THYAO","TKFEN","TOASO",
+    "TSKB","TTKOM","TTRAK","TUPRS","TUREX","TURSG","ULKER","VAKBN",
+    "VESTL","YEOTK","YKBNK","ZOREN","A1CAP","A1YEN","ACSEL","ADEL",
+    "ADESE","ADGYO","AFYON","AGESA","AGROT","AGYO","AHGAZ","AHSGY",
+    "AKCNS","AKENR","AKFGY","AKFIS","AKFYE","AKGRT","AKMGY","AKSGY",
+    "AKSUE","AKYHO","ALBRK","ALCAR","ALCTL","ALGYO","ALKA","ALKIM",
+    "ALKLC","ALVES","ANELE","ANGEN","ANHYT","ARASE","ARDYZ","ARENA",
+    "ARMGD","ARSAN","ARTMS","ARZUM","ASGYO","ASUZU","ATAGY","ATAKP",
+    "ATATP","ATEKS","ATLAS","ATSYH","AVGYO","AVHOL","AVOD","AVTUR",
+    "AYCES","AYDEM","AYEN","AYES","AYGAZ","AZTEK","BAGFS","BAHKM",
+    "BAKAB","BALAT","BANVT","BARMA","BASCM","BASGZ","BAYRK","BEGYO",
+    "BESLR","BEYAZ","BFREN","BIENY","BIGCH","BIGEN","BINBN","BIOEN",
+    "BIZIM","BJKAS","BLCYT","BMSCH","BMSTL","BNTAS","BOBET","BORLS",
+    "BORSK","BOSSA","BRISA","BRKO","BRKSN","BRKVY","BRLSM","BRMEN",
+    "BUCIM","BULGS","BURCE","BURVA","BVSAN","BYDNR","CASA","CATES",
+    "CELHA","CEMAS","CEMTS","CEMZY","CEOEM","CGCAM","CMBTN","CMENT",
+    "CONSE","COSMO","CRDFA","CRFSA","CUSAN","CVKMD","TRHOL","DAGI",
+    "DAPGM","DARDL","DCTTR","DENGE","DERHL","DERIM","DESA","DESPC",
+    "DEVA","DGATE","DGGYO","DGNMO","DIRIT","DITAS","DMRGD","DMSAS",
+    "DNISI","BIGTK","DOCO","DOFER","DOGUB","DOKTA","DURDO","DURKN",
+    "DYOBY","DZGYO","EBEBK","ECILC","ECZYT","EDATA","EDIP","EGEGY",
+    "EGEPO","EGGUB","EGPRO","EGSER","EKIZ","EKOS","EKSUN","ELITE",
+    "EMKEL","EMNIS","ENDAE","ENSRI","ENTRA","EPLAS","ERBOS","ERCB",
+    "ERSU","ESCAR","ESCOM","ESEN","ETILR","ETYAT","EUHOL","EUKYO",
+    "EUREN","EUYO","EYGYO","FADE","FLAP","FMIZP","FONET","FORMT",
+    "FORTE","FRIGO","FZLGY","GARFA","GEDIK","GEDZA","GENTS","GEREL",
+    "GIPTA","GLBMD","GLCVY","GLRYH","GLYHO","GMTAS","GOKNR","GOLTS",
+    "GOODY","GOZDE","GRNYO","GSDDE","GSDHO","GUNDG","GWIND","GZNMI",
+    "HATEK","HATSN","HDFGS","HEDEF","HKTM","HLGYO","HOROZ","HRKET",
+    "HTTBT","HUBVC","HUNER","HURGZ","ICBCT","ICUGS","IDGYO","IHAAS",
+    "IHEVA","IHGZT","IHLAS","IHLGM","IHYAY","IMASM","INDES","INFO",
+    "INGRM","INTEK","INTEM","INVEO","INVES","ISATR","ISBIR","ISBTR",
+    "ISDMR","ISFIN","ISGSY","ISGYO","ISKPL","ISKUR","ISSEN","ISYAT",
+    "IZENR","IZFAS","IZINV","IZMDC","JANTS","KAPLM","KAREL","KARSN",
+    "KARTN","KATMR","KAYSE","KBORU","KENT","KERVN","KFEIN","KGYO",
+    "KIMMR","KLGYO","KLKIM","KLMSN","KLNMA","KLRHO","KLSER","KLSYN",
+    "KLYPV","KMPUR","KNFRT","KOCMT","KONKA","KONYA","KOPOL","KORDS",
+    "KOTON","KRDMA","KRDMB","KRGYO","KRONT","KRPLS","KRSTL","KRTEK",
+    "KRVGD","KSTUR","KTSKR","KUTPO","KUVVA","KZBGY","KZGYO","LIDER",
+    "LIDFA","LILAK","LINK","LKMNH","LOGO","LRSHO","LUKSK","LYDHO",
+    "LYDYE","MAALT","MACKO","MAKIM","MAKTK","MANAS","MARBL","MARTI",
+    "MEDTR","MEGAP","MEGMT","MEKAG","MEPET","MERCN","MERIT","MERKO",
+    "METRO","MHRGY","MMCAS","MNDRS","MNDTR","MOBTL","MOGAN","MOPAS",
+    "MRGYO","MRSHL","MSGYO","MTRKS","MTRYO","MZHLD","NATEN","NETAS",
+    "NIBAS","NTGAZ","NTHOL","NUGYO","NUHCM","OBASE","ODINE","OFSYM",
+    "ONCSM","ONRYT","OPK30","OPX30","ORCAY","ORGE","ORMA","OSMEN",
+    "OSTIM","OTTO","OYAYO","OYLUM","OYYAT","OZATD","OZGYO","OZKGY",
+    "OZRDN","OZSUB","OZYSR","PAGYO","PAMEL","PAPIL","PARSN","PATEK",
+    "PCILT","PEKGY","PENGD","PENTA","PETUN","PINSU","PKART","PKENT",
+    "PLTUR","PNLSN","PNSUT","POLHO","POLTK","PRDGS","PRKAB","PRKME",
+    "PRZMA","PSDTC","PSGYO","QNBFK","QNBTR","QTEMZ","QUAGR","RAYSG",
+    "RGYAS","RNPOL","RODRG","RTALB","RUBNS","RUZYE","RYGYO","RYSAS",
+    "SAFKR","SAMAT","SANEL","SANFM","SANKO","SARKY","SAYAS","SDTTR",
+    "SEGMN","SEGYO","SEKFK","SEKUR","SELEC","SELVA","SERNT","SEYKM",
+    "SILVR","SKTAS","SKYLP","SKYMD","SMART","SMRVA","SNGYO","SNICA",
+    "GATEG","SNPAM","SODSN","SOKE","SONME","SRVGY","SUMAS","SUNTK",
+    "SURGY","SUWEN","TARKM","TATEN","TATGD","TBORG","TCKRC","TDGYO",
+    "TEHOL","TEKTU","TERA","TEZOL","TGSAS","TKNSA","TLMAN","TMPOL",
+    "TMSN","TNZTP","TRCAS","TRGYO","TRILC","TSGYO","TSPOR","TUCLK",
+    "TUKAS","TURGG","UFUK","ULAS","ULUFA","ULUSE","ULUUN","UNLU",
+    "USAK","USDTR","VAKFN","VAKKO","VANGD","VBTYZ","VERTU","VERUS",
+    "VESBE","VKFYO","VKGYO","VKING","VRGYO","VSNMD","YAPRK","YATAS",
+    "YAYLA","YBTAS","YESIL","YGGYO","YIGIT","YKSLN","YONGA","YUNSA",
+    "YYAPI","YYLGD","ZEDUR","ZRGYO"
 ]
 BIST_STOCK_LIST = [f"{t}.IS" for t in BIST_TICKERS]
 
@@ -123,18 +196,6 @@ def calculate_rsi(series: pd.Series, period: int = 14) -> pd.Series:
     rs = gain / loss.replace(0.0, np.nan)
     rsi = 100.0 - (100.0 / (1.0 + rs))
     return rsi.fillna(50.0)
-
-def check_macd_cross(df: pd.DataFrame) -> bool:
-    if df is None or len(df) < 35:
-        return False
-    close = df["Close"]
-    exp1 = close.ewm(span=12, adjust=False).mean()
-    exp2 = close.ewm(span=26, adjust=False).mean()
-    macd = exp1 - exp2
-    signal = macd.ewm(span=9, adjust=False).mean()
-    cross_current = (macd.iloc[-1] > signal.iloc[-1]) and (macd.iloc[-2] <= signal.iloc[-2])
-    cross_previous = (macd.iloc[-2] > signal.iloc[-2]) and (macd.iloc[-3] <= signal.iloc[-3])
-    return bool(cross_current or cross_previous)
 
 def calculate_adx(df: pd.DataFrame, period: int = 14):
     try:
@@ -334,10 +395,6 @@ def calculate_rsi_most_matrix(
     mov40 = base.ewm(span=mov_mid, adjust=False).mean()
     mov160 = base.ewm(span=mov_long, adjust=False).mean()
 
-    yellow_cross_30 = bool(
-        (base.iloc[-1] > 30 and base.iloc[-2] <= 30)
-        or (len(base) >= 3 and base.iloc[-2] > 30 and base.iloc[-3] <= 30)
-    )
     bm_cross = bool(
         (mov40.iloc[-1] > mov160.iloc[-1] and mov40.iloc[-2] <= mov160.iloc[-2])
         or (len(mov40) >= 3 and mov40.iloc[-2] > mov160.iloc[-2] and mov40.iloc[-3] <= mov160.iloc[-3])
@@ -349,39 +406,51 @@ def calculate_rsi_most_matrix(
         "base": base,
         "mov40": mov40,
         "mov160": mov160,
-        "yellow_cross_30": yellow_cross_30,
         "blue_cross_red_above_50": blue_cross_red_above_50,
     }
 
-def calculate_rsi_signals(series_close: pd.Series):
-    rsi_val = calculate_rsi(series_close, 14)
-    sma_rsi = rsi_val.rolling(window=3).mean().bfill().ffill()
-    base = sma_rsi.ewm(span=2, adjust=False).mean()
-    mov5 = base.ewm(span=5, adjust=False).mean()
-    mov40 = base.ewm(span=40, adjust=False).mean()
-    mov160 = base.ewm(span=160, adjust=False).mean()
+def check_daily_sari30_macd_below_zero_al(df_daily: pd.DataFrame) -> bool:
+    """
+    Günlük (1G) periyotta:
+    1) Sarı (Base) çizgisi son 2 mumda 30 seviyesini yukarı kesmiş olacak.
+    2) MACD sıfırın altında Sinyal çizgisini yukarı kesmiş olacak.
+    """
+    try:
+        if df_daily is None or len(df_daily) < 35:
+            return False
+        close = df_daily["Close"].astype(float)
 
-    yellow_cross_green = bool(
-        (base.iloc[-1] > mov5.iloc[-1] and base.iloc[-2] <= mov5.iloc[-2])
-        or (len(base) >= 3 and base.iloc[-2] > mov5.iloc[-2] and base.iloc[-3] <= mov5.iloc[-3])
-    )
-    cond_red_near_50 = bool((mov160.iloc[-1] < 50) and (mov160.iloc[-1] >= 40))
-    cond_blue_below_red = bool(mov40.iloc[-1] < mov160.iloc[-1])
+        rsi_val = calculate_rsi(close, 14)
+        sma_rsi = rsi_val.rolling(window=3).mean().bfill().ffill()
+        base = sma_rsi.ewm(span=2, adjust=False).mean()
 
-    yellow_cross_30 = bool(
-        (base.iloc[-1] > 30 and base.iloc[-2] <= 30)
-        or (len(base) >= 3 and base.iloc[-2] > 30 and base.iloc[-3] <= 30)
-    )
-    yellow_bottom = bool((base.iloc[-1] <= 40) or (base.iloc[-2] <= 40))
-    dip_signal = bool(
-        (yellow_cross_30 or (yellow_cross_green and yellow_bottom))
-        and cond_red_near_50
-        and cond_blue_below_red
-    )
+        n_base = len(base)
+        sari_30_yukari_2mum = False
+        for i in range(max(1, n_base - 2), n_base):
+            if float(base.iloc[i]) > 30.0 and float(base.iloc[i - 1]) <= 30.0:
+                sari_30_yukari_2mum = True
+                break
 
-    yellow_mid = bool((40 <= base.iloc[-1] <= 45) or (40 <= base.iloc[-2] <= 45))
-    orta_signal = bool(yellow_cross_green and yellow_mid and cond_red_near_50 and cond_blue_below_red)
-    return dip_signal, orta_signal
+        if not sari_30_yukari_2mum:
+            return False
+
+        exp12 = close.ewm(span=12, adjust=False).mean()
+        exp26 = close.ewm(span=26, adjust=False).mean()
+        macd_line = exp12 - exp26
+        signal_line = macd_line.ewm(span=9, adjust=False).mean()
+
+        n_macd = len(macd_line)
+        macd_alt_0_yukari_kesisim = False
+        for i in range(max(1, n_macd - 2), n_macd):
+            crossed_up = float(macd_line.iloc[i]) > float(signal_line.iloc[i]) and float(macd_line.iloc[i - 1]) <= float(signal_line.iloc[i - 1])
+            below_zero = float(macd_line.iloc[i]) < 0.0 and float(signal_line.iloc[i]) < 0.0
+            if crossed_up and below_zero:
+                macd_alt_0_yukari_kesisim = True
+                break
+
+        return bool(sari_30_yukari_2mum and macd_alt_0_yukari_kesisim)
+    except Exception:
+        return False
 
 # ======================================================================
 # 🧭 TRADINGVIEW TEKNİK ÖZET ÇEKİCİ (GÜNLÜK & HAFTALIK)
@@ -453,7 +522,7 @@ def get_tv_technicals_both(ticker: str):
 # 🚀 PRO BÜLTEN KART FORMATLAYICI
 # ======================================================================
 def send_pro_report(strategy_title: str, ticker: str, tv_link: str, pro: dict, badge: str = "", tv_tf: str = "D"):
-    badge_line = f"<b>{badge}</b>\n\n" if badge else ""
+    badge_line = f"<b>{badge}</b>\n" if badge else ""
     tv_d, tv_w = get_tv_technicals_both(ticker)
 
     tv_lines = ""
@@ -475,7 +544,7 @@ def send_pro_report(strategy_title: str, ticker: str, tv_link: str, pro: dict, b
         f"🎯 <b>Hisse:</b> <a href='{tv_link}'><b>{ticker}</b></a>\n"
         f"💲 <b>Fiyat:</b> {pro['price']:.2f} ₺\n"
         f"{tv_lines}"
-        f"📊 <b>Osilatörler </b>\n"
+        f"📊 <b>Osilatörler</b>\n"
         f"💹 Günlük RSI: <b>{pro['rsi_d']:.2f}</b>\n"
         f"💹 Haftalık RSI: <b>{pro['rsi_w']:.2f}</b>\n"
         f"💪 ADX: <b>{pro['adx']:.2f} ({pro['adx_status']})</b>\n"
@@ -493,32 +562,22 @@ def run_targeted_screener():
     telegram_gonder(
         f"🎯 <b>Emekli Sinyal Tarama Başlatıldı.</b>\n"
         f"📊 Mod: <b>{SELECTED_STRATEGY}</b>\n"
-        f"🤖 Bot için <b>14 Özel Strateji</b> aktif.\n"
+        f"🤖 Bot aktif ve tarama gerçekleştiriliyor...\n"
         f"🔍 Kendi kullandığınız indikatörler ile kontrol ediniz.\n"
         f"📰 Güncel piyasa verilerini ve haberleri takip etmeyi unutmayın.\n"
-        f"🤖 Bot aktif ve tarama gerçekleştiriliyor...\n"
         f"📈 Taranan Hisse: <b>{len(BIST_STOCK_LIST)}</b>\n"
         f"⚠️ <i>Sinyaller bilgi amaçlıdır, Yatırım Tavsiyesi Değildir.</i>"
     )
 
     s1_uzun_ralli = []
-    s2_base_30 = []
-    s3_matrix_wm = []
     s4_uclu_kesisim = []
 
     s5_leda_d_sade = []
-    s6_leda_d_macd = []
     s7_leda_w_sade = []
-    s8_leda_w_macd = []
 
     s9_hu_d_sade = []
-    s10_hu_d_macd = []
-
     s11_mav_w_sade = []
-    s12_mav_w_macd = []
-
-    s13_hassas_dip = []
-    s14_hassas_orta = []
+    s_gunluk_sari30_macd0 = []
 
     try:
         for i in range(0, len(BIST_STOCK_LIST), BATCH_SIZE):
@@ -575,32 +634,6 @@ def run_targeted_screener():
                                     s1_uzun_ralli.append((ticker, tv_link, pro_d, "", "D"))
                                     mark_signal_sent(conn, ticker, st_name)
 
-                    # 2. Base 30
-                    if not df_d.empty and len(df_d) >= 180:
-                        b_res = calculate_rsi_most_matrix(df_d["Close"])
-                        if b_res["yellow_cross_30"]:
-                            st_name = "🟡 2. RSI-MOST BASE 30"
-                            if not signal_already_sent(conn, ticker, st_name):
-                                tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                                pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                                if pro_d:
-                                    s2_base_30.append((ticker, tv_link, pro_d, "", "D"))
-                                    mark_signal_sent(conn, ticker, st_name)
-
-                    # 3. Matrix Orta Hat 50
-                    if not df_d.empty and len(df_d) >= 100:
-                        df_w_res = df_d.resample("W").agg({"Close": "last"}).dropna()
-                        if len(df_w_res) >= 50:
-                            m_res = calculate_rsi_most_matrix(df_w_res["Close"])
-                            if m_res["mov40"].iloc[-1] > 50 and m_res["mov40"].iloc[-2] <= 50:
-                                st_name = "📅 3. MATRIX ORTA HAT 50"
-                                if not signal_already_sent(conn, ticker, st_name):
-                                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
-                                    pro_w = calculate_pro_metrics(df_w_res, df_w, df_d)
-                                    if pro_w:
-                                        s3_matrix_wm.append((ticker, tv_link, pro_w, "", "W"))
-                                        mark_signal_sent(conn, ticker, st_name)
-
                     # 4. Üçlü Kesişim
                     if not df_d.empty and check_triple_confluence_signal(df_d):
                         st_name = "💥 4. ÜÇLÜ KESİŞİM (GÜNLÜK)"
@@ -619,7 +652,7 @@ def run_targeted_screener():
                                 s4_uclu_kesisim.append((ticker, tv_link, pro_w, "", "W"))
                                 mark_signal_sent(conn, ticker, st_name)
 
-                    # LEDA KONTROLLERİ (Sade ve MACD Ayrı Ayrı)
+                    # LEDA KONTROLLERİ (Günlük ve Haftalık Sade)
                     if not df_d.empty and len(df_d) >= 35:
                         res_leda_d = calculate_leda_indicators(df_d)
                         if res_leda_d is not None and bool(res_leda_d["buy"].iloc[-1]):
@@ -631,15 +664,6 @@ def run_targeted_screener():
                                 if pro_d:
                                     s5_leda_d_sade.append((ticker, tv_link, pro_d, "", "D"))
                                     mark_signal_sent(conn, ticker, st_sade)
-
-                            if check_macd_cross(df_d):
-                                st_macd = "📈 LEDA GÜNLÜK + MACD"
-                                if not signal_already_sent(conn, ticker, st_macd):
-                                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                                    pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                                    if pro_d:
-                                        s6_leda_d_macd.append((ticker, tv_link, pro_d, "", "D"))
-                                        mark_signal_sent(conn, ticker, st_macd)
 
                     if not df_w.empty and len(df_w) >= 35:
                         res_leda_w = calculate_leda_indicators(df_w)
@@ -653,15 +677,6 @@ def run_targeted_screener():
                                     s7_leda_w_sade.append((ticker, tv_link, pro_w, "", "W"))
                                     mark_signal_sent(conn, ticker, st_sade_w)
 
-                            if check_macd_cross(df_w):
-                                st_macd_w = "📈 LEDA HAFTALIK + MACD"
-                                if not signal_already_sent(conn, ticker, st_macd_w):
-                                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
-                                    pro_w = calculate_pro_metrics(df_w, df_w, df_d)
-                                    if pro_w:
-                                        s8_leda_w_macd.append((ticker, tv_link, pro_w, "", "W"))
-                                        mark_signal_sent(conn, ticker, st_macd_w)
-
                     # ⭐ ÇİFTE ONAY KONTROLÜ (Hem Günlük Hem Haftalık Leda Al Sinyali)
                     if leda_d_signal and leda_w_signal:
                         st_double = "⭐ ÇİFTE ZAMAN DİLİMİ ONAYI (GÜNLÜK + HAFTALIK LEDA)"
@@ -672,7 +687,7 @@ def run_targeted_screener():
                                 send_pro_report(st_double, ticker, tv_link, pro_w, "⭐ GÜNLÜK & HAFTALIK ÇİFTE ONAY", "W")
                                 mark_signal_sent(conn, ticker, st_double)
 
-                    # HU KONTROLLERİ (Sade ve MACD - Günlük)
+                    # HU KONTROLÜ (Sade - Günlük)
                     if not df_d.empty and check_hu_cross_signal(df_d):
                         st_hu_sade = "💎 HU GÜNLÜK (SADE)"
                         if not signal_already_sent(conn, ticker, st_hu_sade):
@@ -682,16 +697,7 @@ def run_targeted_screener():
                                 s9_hu_d_sade.append((ticker, tv_link, pro_d, "", "D"))
                                 mark_signal_sent(conn, ticker, st_hu_sade)
 
-                        if check_macd_cross(df_d):
-                            st_hu_macd = "💎 HU GÜNLÜK + MACD"
-                            if not signal_already_sent(conn, ticker, st_hu_macd):
-                                tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                                pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                                if pro_d:
-                                    s10_hu_d_macd.append((ticker, tv_link, pro_d, "", "D"))
-                                    mark_signal_sent(conn, ticker, st_hu_macd)
-
-                    # MAVİLİM KONTROLLERİ (Sade ve MACD - Haftalık)
+                    # MAVİLİM KONTROLÜ (Sade - Haftalık)
                     if not df_w.empty and check_mavilim_signal(df_w):
                         st_mav_sade = "🌊 MAVİLİM HAFTALIK (SADE)"
                         if not signal_already_sent(conn, ticker, st_mav_sade):
@@ -701,34 +707,15 @@ def run_targeted_screener():
                                 s11_mav_w_sade.append((ticker, tv_link, pro_w, "", "W"))
                                 mark_signal_sent(conn, ticker, st_mav_sade)
 
-                        if check_macd_cross(df_w):
-                            st_mav_macd = "🌊 MAVİLİM HAFTALIK + MACD"
-                            if not signal_already_sent(conn, ticker, st_mav_macd):
-                                tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
-                                pro_w = calculate_pro_metrics(df_w, df_w, df_d)
-                                if pro_w:
-                                    s12_mav_w_macd.append((ticker, tv_link, pro_w, "", "W"))
-                                    mark_signal_sent(conn, ticker, st_mav_macd)
-
-                    # 11. Hassas Dip ve Orta Bant
-                    if not df_d.empty and len(df_d) >= 180:
-                        dip, orta = calculate_rsi_signals(df_d["Close"])
-                        if dip:
-                            st_dip = "🎯 11. HASSAS DİP"
-                            if not signal_already_sent(conn, ticker, st_dip):
-                                tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                                pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                                if pro_d:
-                                    s13_hassas_dip.append((ticker, tv_link, pro_d, "", "D"))
-                                    mark_signal_sent(conn, ticker, st_dip)
-                        if orta:
-                            st_orta = "🎯 11. ORTA BANT"
-                            if not signal_already_sent(conn, ticker, st_orta):
-                                tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                                pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                                if pro_d:
-                                    s14_hassas_orta.append((ticker, tv_link, pro_d, "", "D"))
-                                    mark_signal_sent(conn, ticker, st_orta)
+                    # 📈 GÜNLÜK (1G) SARI 30 KESİŞİM + MACD (<0) SİNYAL YUKARI KESİŞİM AL
+                    if not df_d.empty and check_daily_sari30_macd_below_zero_al(df_d):
+                        st_sari30_macd = "📈 1G SARI (30) KESİŞİM + MACD (<0) AL"
+                        if not signal_already_sent(conn, ticker, st_sari30_macd):
+                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                            if pro_d:
+                                s_gunluk_sari30_macd0.append((ticker, tv_link, pro_d, "📈 Sinyal: AL (1G Sarı>30 & MACD<0)", "D"))
+                                mark_signal_sent(conn, ticker, st_sari30_macd)
 
             except Exception as e:
                 print(f"Batch Hatası: {e}", file=sys.stderr)
@@ -742,19 +729,12 @@ def run_targeted_screener():
                     send_pro_report(title, ticker, tv_link, pro, badge, tv_tf)
 
         report_strategy("1️⃣ RALLİ BAŞLANGIÇ", s1_uzun_ralli)
-        report_strategy("2️⃣ RSI-MOST 30", s2_base_30)
-        report_strategy("3️⃣ RSI-MOST 50", s3_matrix_wm)
-        report_strategy("4️⃣ ÜÇLÜ KESİŞİM", s4_uclu_kesisim)
-        report_strategy("5️⃣ LEDA GÜNLÜK", s5_leda_d_sade)
-        report_strategy("6️⃣ LEDA GÜNLÜK + MACD", s6_leda_d_macd)
-        report_strategy("7️⃣ LEDA HAFTALIK", s7_leda_w_sade)
-        report_strategy("8️⃣ LEDA HAFTALIK + MACD", s8_leda_w_macd)
-        report_strategy("9️⃣ HU GÜNLÜK", s9_hu_d_sade)
-        report_strategy("🔟 HU GÜNLÜK + MACD", s10_hu_d_macd)
-        report_strategy("1️⃣1️⃣ MAVİLİM HAFTALIK", s11_mav_w_sade)
-        report_strategy("1️⃣2️⃣ MAVİLİM HAFTALIK + MACD", s12_mav_w_macd)
-        report_strategy("1️⃣3️⃣ HASSAS DİP", s13_hassas_dip)
-        report_strategy("1️⃣4️⃣ ORTA BANT", s14_hassas_orta)
+        report_strategy("2️⃣ ÜÇLÜ KESİŞİM", s4_uclu_kesisim)
+        report_strategy("3️⃣ LEDA GÜNLÜK", s5_leda_d_sade)
+        report_strategy("4️⃣ LEDA HAFTALIK", s7_leda_w_sade)
+        report_strategy("5️⃣ HU GÜNLÜK", s9_hu_d_sade)
+        report_strategy("6️⃣ MAVİLİM", s11_mav_w_sade)
+        report_strategy("7️⃣ ÖZEL AL", s_gunluk_sari30_macd0)
 
         telegram_gonder("🏁 <b>Pro Tarama Tamamlandı.</b>")
     finally:
