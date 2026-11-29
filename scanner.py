@@ -332,10 +332,10 @@ def calculate_leda_indicators(df: pd.DataFrame):
         # Sarı çizgi (AlphaTrend) beyaz çizgiyi (TSL) yukarı kesiyor
         at_cross_up_tsl = (df["AlphaTrend"] > df["TSL"]) & (df["AlphaTrend"].shift(1) <= df["TSL"].shift(1))
 
-        # Fiyat (Close) beyaz çizgiyi (TSL) yukarı kesiyor
-        price_cross_up_tsl = (close > df["TSL"]) & (close.shift(1) <= df["TSL"].shift(1))
+        # Fiyat (Close) sarı çizgiden (AlphaTrend) büyük
+        price_above_at = close > df["AlphaTrend"]
 
-        df["buy"] = at_cross_up_tsl & price_cross_up_tsl
+        df["buy"] = at_cross_up_tsl & price_above_at
         return df
     except Exception:
         return None
