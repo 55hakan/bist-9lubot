@@ -788,7 +788,7 @@ def run_targeted_screener():
         report_strategy("5️⃣ HU GÜNLÜK", s9_hu_d_sade)
         report_strategy("6️⃣ MAVİLİM HAFTALIK", s11_mav_w_sade)
         report_strategy("7️⃣ BOMBA GÜNLÜK", s7_bomba_d_sade)
-        report_strategy("8️⃣ 1G SARI 30 + MACD (<0) AL", s_gunluk_sari30_macd0)
+        report_strategy("8️⃣ ÖZEL AL", s_gunluk_sari30_macd0)
 
         telegram_gonder("🏁 <b>Pro Tarama Tamamlandı.</b>")
     finally:
