@@ -22,7 +22,7 @@ jobs:
           python-version: '3.12'
 
       - name: Kütüphaneleri Yükle
-        run: pip install pandas numpy requests yfinance tradingview-screener
+        run: pip install pandas numpy requests yfinance
 
       - name: Botu Başlat
         env:
@@ -30,3 +30,4 @@ jobs:
           CHAT_ID: ${{ secrets.CHAT_ID }}
           SELECTED_STRATEGY: ${{ github.event.inputs.strategy || github.event.client_payload.strategy || 'Hepsi' }}
         run: python scanner.py
+        
