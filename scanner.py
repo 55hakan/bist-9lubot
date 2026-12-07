@@ -8,7 +8,6 @@ import numpy as np
 import pandas as pd
 import requests as req
 import yfinance as yf
-from tradingview_screener import Query, Column
 
 warnings.filterwarnings("ignore")
 
@@ -25,80 +24,7 @@ DELAY_BETWEEN_BATCHES = 2
 DB_PATH = "bot_signals.db"
 
 BIST_TICKERS = [
-    "AEFES","AGHOL","AKBNK","AKSA","AKSEN","ALARK","ALFAS","ALTNY",
-    "ANSGR","ARCLK","ASELS","ASTOR","AVPGY","BALSU","BERA","BIMAS",
-    "BINHO","BRSAN","BRYAT","BSOKE","BTCIM","CANTE","CCOLA","CIMSA",
-    "CLEBI","CWENE","DOAS","DOHOL","DSTKF","EFOR","EGEEN","EKGYO",
-    "ENERY","ENJSA","ENKAI","EREGL","EUPWR","FENER","FROTO","GARAN",
-    "GENIL","GESAN","GLRMK","GRSEL","GRTHO","GSRAY","GUBRF","HALKB",
-    "HEKTS","IEYHO","TRENJ","ISCTR","ISMEN","KCAER","KCHOL","KONTR",
-    "TRMET","TRALT","KRDMD","KTLEV","KUYAS","LMKDC","MAGEN","MAVI",
-    "MGROS","MIATK","MPARK","OBAMS","ODAS","OTKAR","OYAKC","PASEU",
-    "PETKM","PGSUS","RALYH","REEDR","SAHOL","SASA","SISE","SKBNK",
-    "SMRTG","SOKM","TABGD","TAVHL","TCELL","THYAO","TKFEN","TOASO",
-    "TSKB","TTKOM","TTRAK","TUPRS","TUREX","TURSG","ULKER","VAKBN",
-    "VESTL","YEOTK","YKBNK","ZOREN","A1CAP","A1YEN","ACSEL","ADEL",
-    "ADESE","ADGYO","AFYON","AGESA","AGROT","AGYO","AHGAZ","AHSGY",
-    "AKCNS","AKENR","AKFGY","AKFIS","AKFYE","AKGRT","AKMGY","AKSGY",
-    "AKSUE","AKYHO","ALBRK","ALCAR","ALCTL","ALGYO","ALKA","ALKIM",
-    "ALKLC","ALVES","ANELE","ANGEN","ANHYT","ARASE","ARDYZ","ARENA",
-    "ARMGD","ARSAN","ARTMS","ARZUM","ASGYO","ASUZU","ATAGY","ATAKP",
-    "ATATP","ATEKS","ATLAS","ATSYH","AVGYO","AVHOL","AVOD","AVTUR",
-    "AYCES","AYDEM","AYEN","AYES","AYGAZ","AZTEK","BAGFS","BAHKM",
-    "BAKAB","BALAT","BANVT","BARMA","BASCM","BASGZ","BAYRK","BEGYO",
-    "BESLR","BEYAZ","BFREN","BIENY","BIGCH","BIGEN","BINBN","BIOEN",
-    "BIZIM","BJKAS","BLCYT","BMSCH","BMSTL","BNTAS","BOBET","BORLS",
-    "BORSK","BOSSA","BRISA","BRKO","BRKSN","BRKVY","BRLSM","BRMEN",
-    "BUCIM","BULGS","BURCE","BURVA","BVSAN","BYDNR","CASA","CATES",
-    "CELHA","CEMAS","CEMTS","CEMZY","CEOEM","CGCAM","CMBTN","CMENT",
-    "CONSE","COSMO","CRDFA","CRFSA","CUSAN","CVKMD","TRHOL","DAGI",
-    "DAPGM","DARDL","DCTTR","DENGE","DERHL","DERIM","DESA","DESPC",
-    "DEVA","DGATE","DGGYO","DGNMO","DIRIT","DITAS","DMRGD","DMSAS",
-    "DNISI","BIGTK","DOCO","DOFER","DOGUB","DOKTA","DURDO","DURKN",
-    "DYOBY","DZGYO","EBEBK","ECILC","ECZYT","EDATA","EDIP","EGEGY",
-    "EGEPO","EGGUB","EGPRO","EGSER","EKIZ","EKOS","EKSUN","ELITE",
-    "EMKEL","EMNIS","ENDAE","ENSRI","ENTRA","EPLAS","ERBOS","ERCB",
-    "ERSU","ESCAR","ESCOM","ESEN","ETILR","ETYAT","EUHOL","EUKYO",
-    "EUREN","EUYO","EYGYO","FADE","FLAP","FMIZP","FONET","FORMT",
-    "FORTE","FRIGO","FZLGY","GARFA","GEDIK","GEDZA","GENTS","GEREL",
-    "GIPTA","GLBMD","GLCVY","GLRYH","GLYHO","GMTAS","GOKNR","GOLTS",
-    "GOODY","GOZDE","GRNYO","GSDDE","GSDHO","GUNDG","GWIND","GZNMI",
-    "HATEK","HATSN","HDFGS","HEDEF","HKTM","HLGYO","HOROZ","HRKET",
-    "HTTBT","HUBVC","HUNER","HURGZ","ICBCT","ICUGS","IDGYO","IHAAS",
-    "IHEVA","IHGZT","IHLAS","IHLGM","IHYAY","IMASM","INDES","INFO",
-    "INGRM","INTEK","INTEM","INVEO","INVES","ISATR","ISBIR","ISBTR",
-    "ISDMR","ISFIN","ISGSY","ISGYO","ISKPL","ISKUR","ISSEN","ISYAT",
-    "IZENR","IZFAS","IZINV","IZMDC","JANTS","KAPLM","KAREL","KARSN",
-    "KARTN","KATMR","KAYSE","KBORU","KENT","KERVN","KFEIN","KGYO",
-    "KIMMR","KLGYO","KLKIM","KLMSN","KLNMA","KLRHO","KLSER","KLSYN",
-    "KLYPV","KMPUR","KNFRT","KOCMT","KONKA","KONYA","KOPOL","KORDS",
-    "KOTON","KRDMA","KRDMB","KRGYO","KRONT","KRPLS","KRSTL",
-    "KRVGD","KSTUR","KTSKR","KUTPO","KUVVA","KZBGY","KZGYO","LIDER",
-    "LIDFA","LILAK","LINK","LKMNH","LOGO","LRSHO","LUKSK","LYDHO",
-    "LYDYE","MAALT","MACKO","MAKIM","MAKTK","MANAS","MARBL","MARTI",
-    "MEDTR","MEGAP","MEGMT","MEKAG","MEPET","MERCN","MERIT","MERKO",
-    "METRO","MHRGY","MMCAS","MNDRS","MNDTR","MOBTL","MOGAN","MOPAS",
-    "MRGYO","MRSHL","MSGYO","MTRKS","MTRYO","MZHLD","NATEN","NETAS",
-    "NIBAS","NTGAZ","NTHOL","NUGYO","NUHCM","OBASE","ODINE","OFSYM",
-    "ONCSM","ONRYT","OPK30","OPX30","ORCAY","ORGE","ORMA","OSMEN",
-    "OSTIM","OTTO","OYAYO","OYLUM","OYYAT","OZATD","OZGYO","OZKGY",
-    "OZRDN","OZSUB","OZYSR","PAGYO","PAMEL","PAPIL","PARSN","PATEK",
-    "PCILT","PEKGY","PENGD","PENTA","PETUN","PINSU","PKART","PKENT",
-    "PLTUR","PNLSN","PNSUT","POLHO","POLTK","PRDGS","PRKAB","PRKME",
-    "PRZMA","PSDTC","PSGYO","QNBFK","QNBTR","QTEMZ","QUAGR","RAYSG",
-    "RGYAS","RNPOL","RODRG","RTALB","RUBNS","RUZYE","RYGYO","RYSAS",
-    "SAFKR","SAMAT","SANEL","SANFM","SANKO","SARKY","SAYAS","SDTTR",
-    "SEGMN","SEGYO","SEKFK","SEKUR","SELEC","SELVA","SERNT","SEYKM",
-    "SILVR","SKTAS","SKYLP","SKYMD","SMART","SMRVA","SNGYO","SNICA",
-    "GATEG","SNPAM","SODSN","SOKE","SONME","SRVGY","SUMAS","SUNTK",
-    "SURGY","SUWEN","TARKM","TATEN","TATGD","TBORG","TCKRC","TDGYO",
-    "TEHOL","TEKTU","TERA","TEZOL","TGSAS","TKNSA","TLMAN","TMPOL",
-    "TMSN","TNZTP","TRCAS","TRGYO","TRILC","TSGYO","TSPOR","TUCLK",
-    "TUKAS","TURGG","UFUK","ULAS","ULUFA","ULUSE","ULUUN","UNLU",
-    "USAK","USDTR","VAKFN","VAKKO","VANGD","VBTYZ","VERTU","VERUS",
-    "VESBE","VKFYO","VKGYO","VKING","VRGYO","VSNMD","YAPRK","YATAS",
-    "YAYLA","YBTAS","YESIL","YGGYO","YIGIT","YKSLN","YONGA","YUNSA",
-    "YYAPI","YYLGD","ZEDUR","ZRGYO"
+    "AEFES", "AGHOL"
 ]
 BIST_STOCK_LIST = [f"{t}.IS" for t in BIST_TICKERS]
 
@@ -474,29 +400,40 @@ def check_daily_sari30_macd_below_zero_al(df_daily: pd.DataFrame) -> bool:
 
 def fetch_bomba_daily_tickers() -> set:
     try:
-        tv_scan = (
-            Query()
-            .set_markets("turkey")
-            .select(
-                "name", "description", "update_mode", "close", "change",
-                "volume", "TechRating_1D", "Ichimoku.CLine", "Ichimoku.BLine"
-            )
-            .where(
-                Column("change").between(1, 10),
-                Column("volume") > 1000000,
-                Column("MACD.macd").crosses_above(Column("MACD.signal")),
-                Column("Ichimoku.CLine") >= Column("Ichimoku.BLine"),
-                Column("TechRating_1D").isin(["Buy", "StrongBuy"]),
-            )
-            .order_by("name")
-            .limit(500)
-            .get_scanner_data()
-        )[1]
-
-        if tv_scan is None or tv_scan.empty or "name" not in tv_scan.columns:
+        url = "https://scanner.tradingview.com/turkey/scan"
+        payload = {
+            "markets": ["turkey"],
+            "symbols": {"query": {"types": []}},
+            "columns": [
+                "name", "close", "change", "volume",
+                "Recommend.All", "MACD.macd", "MACD.signal",
+                "Ichimoku.CLine", "Ichimoku.BLine"
+            ],
+            "filter": [
+                {"left": "change", "operation": "in_range", "right": [1, 10]},
+                {"left": "volume", "operation": "greater", "right": 1000000},
+                {"left": "MACD.macd", "operation": "crosses", "right": "MACD.signal"},
+                {"left": "Ichimoku.CLine", "operation": "egreater", "right": "Ichimoku.BLine"},
+                {"left": "Recommend.All", "operation": "greater", "right": 0.1}
+            ],
+            "sort": {"sortBy": "name", "sortOrder": "asc"},
+            "range": [0, 500]
+        }
+        headers = {
+            "User-Agent": "Mozilla/5.0",
+            "Content-Type": "application/json"
+        }
+        resp = req.post(url, json=payload, headers=headers, timeout=15)
+        if resp.status_code != 200:
             return set()
 
-        return {str(t).strip().upper() for t in tv_scan["name"].dropna()}
+        rows = resp.json().get("data", [])
+        tickers = set()
+        for row in rows:
+            vals = row.get("d", [])
+            if vals and vals[0]:
+                tickers.add(str(vals[0]).strip().upper())
+        return tickers
     except Exception as e:
         print(f"Bomba Günlük TradingView Tarama Hatası: {e}", file=sys.stderr)
         return set()
