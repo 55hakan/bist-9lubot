@@ -1,5 +1,8 @@
 name: BIST Master Bot
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -30,4 +33,16 @@ jobs:
           CHAT_ID: ${{ secrets.CHAT_ID }}
           SELECTED_STRATEGY: ${{ github.event.inputs.strategy || github.event.client_payload.strategy || 'Hepsi' }}
         run: python scanner.py
-        
+
+      - name: gecmis.md Hafızasını Kaydet
+        run: |
+          if [ -f gecmis.md ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add gecmis.md
+            if ! git diff --staged --quiet; then
+              git commit -m "chore: gecmis.md sinyal hafizasi guncellendi"
+              git pull --rebase origin HEAD || true
+              git push
+            fi
+          fi
