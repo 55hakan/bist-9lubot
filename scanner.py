@@ -1,9 +1,11 @@
 import os
+import re
 import sys
 import time
 import sqlite3
 import traceback
 import warnings
+from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
 import requests as req
@@ -22,82 +24,11 @@ SELECTED_STRATEGY = os.environ.get("SELECTED_STRATEGY", "Hepsi")
 BATCH_SIZE = 50
 DELAY_BETWEEN_BATCHES = 2
 DB_PATH = "bot_signals.db"
+GECMIS_DOSYASI = "gecmis.md"
+HATIRLATMA_GUN_ESIGI = 14
 
 BIST_TICKERS = [
-    "AEFES","AGHOL","AKBNK","AKSA","AKSEN","ALARK","ALFAS","ALTNY",
-    "ANSGR","ARCLK","ASELS","ASTOR","AVPGY","BALSU","BERA","BIMAS",
-    "BINHO","BRSAN","BRYAT","BSOKE","BTCIM","CANTE","CCOLA","CIMSA",
-    "CLEBI","CWENE","DOAS","DOHOL","DSTKF","EFOR","EGEEN","EKGYO",
-    "ENERY","ENJSA","ENKAI","EREGL","EUPWR","FENER","FROTO","GARAN",
-    "GENIL","GESAN","GLRMK","GRSEL","GRTHO","GSRAY","GUBRF","HALKB",
-    "HEKTS","IEYHO","TRENJ","ISCTR","ISMEN","KCAER","KCHOL","KONTR",
-    "TRMET","TRALT","KRDMD","KTLEV","KUYAS","LMKDC","MAGEN","MAVI",
-    "MGROS","MIATK","MPARK","OBAMS","ODAS","OTKAR","OYAKC","PASEU",
-    "PETKM","PGSUS","RALYH","REEDR","SAHOL","SASA","SISE","SKBNK",
-    "SMRTG","SOKM","TABGD","TAVHL","TCELL","THYAO","TKFEN","TOASO",
-    "TSKB","TTKOM","TTRAK","TUPRS","TUREX","TURSG","ULKER","VAKBN",
-    "VESTL","YEOTK","YKBNK","ZOREN","A1CAP","A1YEN","ACSEL","ADEL",
-    "ADESE","ADGYO","AFYON","AGESA","AGROT","AGYO","AHGAZ","AHSGY",
-    "AKCNS","AKENR","AKFGY","AKFIS","AKFYE","AKGRT","AKMGY","AKSGY",
-    "AKSUE","AKYHO","ALBRK","ALCAR","ALCTL","ALGYO","ALKA","ALKIM",
-    "ALKLC","ALVES","ANELE","ANGEN","ANHYT","ARASE","ARDYZ","ARENA",
-    "ARMGD","ARSAN","ARTMS","ARZUM","ASGYO","ASUZU","ATAGY","ATAKP",
-    "ATATP","ATEKS","ATLAS","ATSYH","AVGYO","AVHOL","AVOD","AVTUR",
-    "AYCES","AYDEM","AYEN","AYES","AYGAZ","AZTEK","BAGFS","BAHKM",
-    "BAKAB","BALAT","BANVT","BARMA","BASCM","BASGZ","BAYRK","BEGYO",
-    "BESLR","BEYAZ","BFREN","BIENY","BIGCH","BIGEN","BINBN","BIOEN",
-    "BIZIM","BJKAS","BLCYT","BMSCH","BMSTL","BNTAS","BOBET","BORLS",
-    "BORSK","BOSSA","BRISA","BRKO","BRKSN","BRKVY","BRLSM","BRMEN",
-    "BUCIM","BULGS","BURCE","BURVA","BVSAN","BYDNR","CASA","CATES",
-    "CELHA","CEMAS","CEMTS","CEMZY","CEOEM","CGCAM","CMBTN","CMENT",
-    "CONSE","COSMO","CRDFA","CRFSA","CUSAN","CVKMD","TRHOL","DAGI",
-    "DAPGM","DARDL","DCTTR","DENGE","DERHL","DERIM","DESA","DESPC",
-    "DEVA","DGATE","DGGYO","DGNMO","DIRIT","DITAS","DMRGD","DMSAS",
-    "DNISI","BIGTK","DOCO","DOFER","DOGUB","DOKTA","DURDO","DURKN",
-    "DYOBY","DZGYO","EBEBK","ECILC","ECZYT","EDATA","EDIP","EGEGY",
-    "EGEPO","EGGUB","EGPRO","EGSER","EKIZ","EKOS","EKSUN","ELITE",
-    "EMKEL","EMNIS","ENDAE","ENSRI","ENTRA","EPLAS","ERBOS","ERCB",
-    "ERSU","ESCAR","ESCOM","ESEN","ETILR","ETYAT","EUHOL","EUKYO",
-    "EUREN","EUYO","EYGYO","FADE","FLAP","FMIZP","FONET","FORMT",
-    "FORTE","FRIGO","FZLGY","GARFA","GEDIK","GEDZA","GENTS","GEREL",
-    "GIPTA","GLBMD","GLCVY","GLRYH","GLYHO","GMTAS","GOKNR","GOLTS",
-    "GOODY","GOZDE","GRNYO","GSDDE","GSDHO","GUNDG","GWIND","GZNMI",
-    "HATEK","HATSN","HDFGS","HEDEF","HKTM","HLGYO","HOROZ","HRKET",
-    "HTTBT","HUBVC","HUNER","HURGZ","ICBCT","ICUGS","IDGYO","IHAAS",
-    "IHEVA","IHGZT","IHLAS","IHLGM","IHYAY","IMASM","INDES","INFO",
-    "INGRM","INTEK","INTEM","INVEO","INVES","ISATR","ISBIR","ISBTR",
-    "ISDMR","ISFIN","ISGSY","ISGYO","ISKPL","ISKUR","ISSEN","ISYAT",
-    "IZENR","IZFAS","IZINV","IZMDC","JANTS","KAPLM","KAREL","KARSN",
-    "KARTN","KATMR","KAYSE","KBORU","KENT","KERVN","KFEIN","KGYO",
-    "KIMMR","KLGYO","KLKIM","KLMSN","KLNMA","KLRHO","KLSER","KLSYN",
-    "KLYPV","KMPUR","KNFRT","KOCMT","KONKA","KONYA","KOPOL","KORDS",
-    "KOTON","KRDMA","KRDMB","KRGYO","KRONT","KRPLS","KRSTL",
-    "KRVGD","KSTUR","KTSKR","KUTPO","KUVVA","KZBGY","KZGYO","LIDER",
-    "LIDFA","LILAK","LINK","LKMNH","LOGO","LRSHO","LUKSK","LYDHO",
-    "LYDYE","MAALT","MACKO","MAKIM","MAKTK","MANAS","MARBL","MARTI",
-    "MEDTR","MEGAP","MEGMT","MEKAG","MEPET","MERCN","MERIT","MERKO",
-    "METRO","MHRGY","MMCAS","MNDRS","MNDTR","MOBTL","MOGAN","MOPAS",
-    "MRGYO","MRSHL","MSGYO","MTRKS","MTRYO","MZHLD","NATEN","NETAS",
-    "NIBAS","NTGAZ","NTHOL","NUGYO","NUHCM","OBASE","ODINE","OFSYM",
-    "ONCSM","ONRYT","OPK30","OPX30","ORCAY","ORGE","ORMA","OSMEN",
-    "OSTIM","OTTO","OYAYO","OYLUM","OYYAT","OZATD","OZGYO","OZKGY",
-    "OZRDN","OZSUB","OZYSR","PAGYO","PAMEL","PAPIL","PARSN","PATEK",
-    "PCILT","PEKGY","PENGD","PENTA","PETUN","PINSU","PKART","PKENT",
-    "PLTUR","PNLSN","PNSUT","POLHO","POLTK","PRDGS","PRKAB","PRKME",
-    "PRZMA","PSDTC","PSGYO","QNBFK","QNBTR","QTEMZ","QUAGR","RAYSG",
-    "RGYAS","RNPOL","RODRG","RTALB","RUBNS","RUZYE","RYGYO","RYSAS",
-    "SAFKR","SAMAT","SANEL","SANFM","SANKO","SARKY","SAYAS","SDTTR",
-    "SEGMN","SEGYO","SEKFK","SEKUR","SELEC","SELVA","SERNT","SEYKM",
-    "SILVR","SKTAS","SKYLP","SKYMD","SMART","SMRVA","SNGYO","SNICA",
-    "GATEG","SNPAM","SODSN","SOKE","SONME","SRVGY","SUMAS","SUNTK",
-    "SURGY","SUWEN","TARKM","TATEN","TATGD","TBORG","TCKRC","TDGYO",
-    "TEHOL","TEKTU","TERA","TEZOL","TGSAS","TKNSA","TLMAN","TMPOL",
-    "TMSN","TNZTP","TRCAS","TRGYO","TRILC","TSGYO","TSPOR","TUCLK",
-    "TUKAS","TURGG","UFUK","ULAS","ULUFA","ULUSE","ULUUN","UNLU",
-    "USAK","USDTR","VAKFN","VAKKO","VANGD","VBTYZ","VERTU","VERUS",
-    "VESBE","VKFYO","VKGYO","VKING","VRGYO","VSNMD","YAPRK","YATAS",
-    "YAYLA","YBTAS","YESIL","YGGYO","YIGIT","YKSLN","YONGA","YUNSA",
-    "YYAPI","YYLGD","ZEDUR","ZRGYO"
+    "AEFES","AGHOL","AKBNK","AKSA","AKSEN","ZRGYO"
 ]
 BIST_STOCK_LIST = [f"{t}.IS" for t in BIST_TICKERS]
 
@@ -134,6 +65,75 @@ def mark_signal_sent(conn, ticker: str, strategy: str):
         VALUES (?, ?, ?)
     """, (ticker, strategy, today))
     conn.commit()
+
+# ======================================================================
+# 📚 GECMIS.MD HAFIZA VE SON 14 GÜN HATIRLATMA YÖNETİCİSİ
+# ======================================================================
+def gecmis_dosyasini_hazirla(path: str = GECMIS_DOSYASI):
+    if not os.path.exists(path):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("# 📊 BIST Sinyal Geçmişi (Son 14 Gün Hafızası)\n\n")
+            f.write("| Tarih | Hisse | Strateji | Fiyat (TL) |\n")
+            f.write("| :--- | :--- | :--- | ---: |\n")
+
+def gecmis_kayitlari_oku(path: str = GECMIS_DOSYASI) -> list[dict]:
+    gecmis_dosyasini_hazirla(path)
+    kayitlar = []
+    satir_deseni = re.compile(
+        r"^\|\s*(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)\s*\|\s*([A-Z0-9]+)\s*\|\s*(.+?)\s*\|\s*([0-9.,]+)\s*\|$"
+    )
+    with open(path, "r", encoding="utf-8") as f:
+        for satir in f:
+            m = satir_deseni.match(satir.strip())
+            if not m:
+                continue
+            tarih_str, ticker, strateji, fiyat_str = m.groups()
+            try:
+                dt = datetime.strptime(tarih_str, "%Y-%m-%d %H:%M")
+            except ValueError:
+                dt = datetime.strptime(tarih_str, "%Y-%m-%d")
+            try:
+                fiyat = float(fiyat_str.replace(".", "").replace(",", "."))
+            except ValueError:
+                fiyat = 0.0
+            kayitlar.append({
+                "tarih_str": tarih_str,
+                "dt": dt,
+                "ticker": ticker.strip().upper(),
+                "strateji": strateji.strip(),
+                "fiyat": fiyat,
+            })
+    return kayitlar
+
+def farkli_strateji_hatirlatmasi_bul(
+    ticker: str,
+    yeni_strateji: str,
+    gun_esigi: int = HATIRLATMA_GUN_ESIGI,
+    path: str = GECMIS_DOSYASI,
+) -> list[dict]:
+    kayitlar = gecmis_kayitlari_oku(path)
+    simdi = datetime.now()
+    sinir = simdi - timedelta(days=gun_esigi)
+    eslesmeler = []
+
+    for k in kayitlar:
+        if k["ticker"] == ticker.upper() and k["dt"] >= sinir:
+            if k["strateji"].strip() != yeni_strateji.strip():
+                gun_farki = max(0, (simdi.date() - k["dt"].date()).days)
+                eslesmeler.append({
+                    "tarih": k["tarih_str"],
+                    "gun_once": gun_farki,
+                    "strateji": k["strateji"],
+                    "fiyat": k["fiyat"],
+                })
+    return eslesmeler
+
+def gecmise_kaydet(ticker: str, strateji: str, fiyat: float, path: str = GECMIS_DOSYASI):
+    gecmis_dosyasini_hazirla(path)
+    simdi = datetime.now().strftime("%Y-%m-%d %H:%M")
+    yeni_satir = f"| {simdi} | {ticker.upper()} | {strateji} | {fiyat:.2f} |\n"
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(yeni_satir)
 
 # ======================================================================
 # 📩 TELEGRAM GÖNDERİM FONKSİYONU (429 Flood Koruma Mekanizmalı)
@@ -196,6 +196,12 @@ def calculate_rsi(series: pd.Series, period: int = 14) -> pd.Series:
     rs = gain / loss.replace(0.0, np.nan)
     rsi = 100.0 - (100.0 / (1.0 + rs))
     return rsi.fillna(50.0)
+
+def calculate_mov40(series_close: pd.Series) -> pd.Series:
+    rsi_val = calculate_rsi(series_close, 14)
+    sma_rsi = rsi_val.rolling(window=3).mean().bfill().ffill()
+    base = sma_rsi.ewm(span=2, adjust=False).mean()
+    return base.ewm(span=40, adjust=False).mean()
 
 def calculate_adx(df: pd.DataFrame, period: int = 14):
     try:
@@ -329,14 +335,12 @@ def calculate_leda_indicators(df: pd.DataFrame):
 
         df["TSL"] = tsl
 
-        # 1) Sarı çizgi (AlphaTrend) beyaz çizgiyi (TSL) yukarı kesiyor ve fiyat sarının üzerinde
         at_cross_up_tsl = (
             (df["AlphaTrend"] > df["TSL"])
             & (df["AlphaTrend"].shift(1) <= df["TSL"].shift(1))
             & (close > df["AlphaTrend"])
         )
 
-        # 2) Fiyat (Close) tek mumda hem sarı (AlphaTrend) hem beyaz (TSL) çizgiyi yukarı geçiyor
         price_breaks_both_up = (
             (close > df["AlphaTrend"])
             & (close > df["TSL"])
@@ -425,12 +429,44 @@ def calculate_rsi_most_matrix(
         "blue_cross_red_above_50": blue_cross_red_above_50,
     }
 
+def check_daily_mov40_cross_30_up(df_daily: pd.DataFrame):
+    """
+    Günlük (1G) mumlarda mavi çizginin (mov40) alt bant 30 seviyesini yukarı kesmesini kontrol eder.
+    """
+    try:
+        if df_daily is None or len(df_daily) < 45:
+            return False, None, None
+        close = df_daily["Close"].astype(float)
+        rsi_series = calculate_rsi(close, 14)
+        mov40 = calculate_mov40(close)
+
+        if len(mov40) < 2:
+            return False, None, None
+
+        prev_val = float(mov40.iloc[-2])
+        curr_val = float(mov40.iloc[-1])
+
+        crossed_up = (curr_val > 30.0) and (prev_val <= 30.0)
+        if not crossed_up:
+            return False, None, None
+
+        adx_val, adx_status = calculate_adx(df_daily, 14)
+        mfi_val = calculate_mfi(df_daily, 14)
+        metrics = {
+            "price": float(close.iloc[-1]),
+            "rsi_d": float(rsi_series.iloc[-1]),
+            "mov40_prev": prev_val,
+            "mov40_curr": curr_val,
+            "adx": adx_val,
+            "adx_status": adx_status,
+            "mfi": mfi_val,
+            "money_flow": "PARA GİRİŞİ ✅" if mfi_val > 50 else "PARA ÇIKIŞI ❌",
+        }
+        return True, metrics, None
+    except Exception:
+        return False, None, None
+
 def check_daily_sari30_macd_below_zero_al(df_daily: pd.DataFrame) -> bool:
-    """
-    Günlük (1G) mumlarda:
-    1) Sarı (Base) son 2 mumda 30 seviyesini yukarı kesmiş olacak.
-    2) MACD 0 altında Sinyal çizgisini yukarı kesmiş olacak.
-    """
     try:
         if df_daily is None or len(df_daily) < 35:
             return False
@@ -578,9 +614,28 @@ def get_tv_technicals_both(ticker: str):
         return None, None
 
 # ======================================================================
-# 🚀 PRO BÜLTEN KART FORMATLAYICI
+# 🚀 PRO BÜLTEN KART FORMATLAYICI + 14 GÜNLÜK HAFIZA HATIRLATMASI
 # ======================================================================
+def send_reminder_if_matched(ticker: str, strategy_title: str, price: float, tv_link: str):
+    eslesmeler = farkli_strateji_hatirlatmasi_bul(ticker, strategy_title, HATIRLATMA_GUN_ESIGI, GECMIS_DOSYASI)
+    if not eslesmeler:
+        return
+
+    satirlar = [
+        f"🔔 <b>14 GÜNLÜK HAFIZA HATIRLATMASI</b> 🔔",
+        f"🎯 <b>Hisse:</b> <a href='{tv_link}'><b>{ticker}</b></a> ({price:.2f} ₺)",
+        f"🆕 <b>Bugünkü Strateji:</b> {strategy_title}",
+        f"📚 <b>Son {HATIRLATMA_GUN_ESIGI} Gün İçinde Farklı Stratejide Çıktı:</b>",
+    ]
+    for e in eslesmeler[-5:]:
+        zaman_notu = "bugün" if e["gun_once"] == 0 else f"{e['gun_once']} gün önce"
+        satirlar.append(f"• <b>{e['strateji']}</b> — {zaman_notu} ({e['tarih']}, {e['fiyat']:.2f} ₺)")
+
+    telegram_gonder("\n".join(satirlar))
+
 def send_pro_report(strategy_title: str, ticker: str, tv_link: str, pro: dict, badge: str = "", tv_tf: str = "D"):
+    send_reminder_if_matched(ticker, strategy_title, pro["price"], tv_link)
+
     badge_line = f"<b>{badge}</b>\n" if badge else ""
     tv_d, tv_w = get_tv_technicals_both(ticker)
 
@@ -611,11 +666,13 @@ def send_pro_report(strategy_title: str, ticker: str, tv_link: str, pro: dict, b
         f"<i>ℹ️ Otomatik Akıllı Sinyal Sistemi</i>"
     )
     telegram_gonder(msg)
+    gecmise_kaydet(ticker, strategy_title, pro["price"], GECMIS_DOSYASI)
 
 # ======================================================================
 # 🚀 ANA TARAMA MOTORU
 # ======================================================================
 def run_targeted_screener():
+    gecmis_dosyasini_hazirla(GECMIS_DOSYASI)
     conn = get_db_connection()
     print(f"🚀 Seçilen Strateji Çalıştırılıyor: {SELECTED_STRATEGY} | Hisse Sayısı: {len(BIST_STOCK_LIST)}")
     telegram_gonder(
@@ -638,6 +695,7 @@ def run_targeted_screener():
     s11_mav_w_sade = []
     s7_bomba_d_sade = []
     s_gunluk_sari30_macd0 = []
+    s9_mov40_30_up = []
 
     bomba_tickers = fetch_bomba_daily_tickers()
 
@@ -789,6 +847,18 @@ def run_targeted_screener():
                                 s_gunluk_sari30_macd0.append((ticker, tv_link, pro_d, "📈 Sinyal: AL (1G Sarı>30 & MACD<0)", "D"))
                                 mark_signal_sent(conn, ticker, st_sari30_macd)
 
+                    # 🔵 9. GÜNLÜK MOV40 > 30 YUKARI KESİŞİM
+                    matched_mov40, mov40_info, _ = check_daily_mov40_cross_30_up(df_d)
+                    if matched_mov40 and mov40_info:
+                        st_mov40_30 = "🔵 9. MOV40 > 30 YUKARI KESİŞİM (1G)"
+                        if not signal_already_sent(conn, ticker, st_mov40_30):
+                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                            if pro_d:
+                                badge_mov40 = f"🔵 MOV40: {mov40_info['mov40_prev']:.2f} → {mov40_info['mov40_curr']:.2f} (>30)"
+                                s9_mov40_30_up.append((ticker, tv_link, pro_d, badge_mov40, "D"))
+                                mark_signal_sent(conn, ticker, st_mov40_30)
+
             except Exception as e:
                 print(f"Batch Hatası: {e}", file=sys.stderr)
                 traceback.print_exc()
@@ -808,6 +878,7 @@ def run_targeted_screener():
         report_strategy("6️⃣ MAVİLİM HAFTALIK", s11_mav_w_sade)
         report_strategy("7️⃣ BOMBA GÜNLÜK", s7_bomba_d_sade)
         report_strategy("8️⃣ ÖZEL AL", s_gunluk_sari30_macd0)
+        report_strategy("9️⃣ MOV40 > 30 (1G)", s9_mov40_30_up)
 
         telegram_gonder("🏁 <b>Pro Tarama Tamamlandı.</b>")
     finally:
