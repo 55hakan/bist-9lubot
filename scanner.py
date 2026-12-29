@@ -1,11 +1,8 @@
 import os
-import re
 import sys
 import time
-import sqlite3
 import traceback
 import warnings
-from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
 import requests as req
@@ -23,9 +20,6 @@ SELECTED_STRATEGY = os.environ.get("SELECTED_STRATEGY", "Hepsi")
 
 BATCH_SIZE = 50
 DELAY_BETWEEN_BATCHES = 2
-DB_PATH = "bot_signals.db"
-GECMIS_DOSYASI = "gecmis.md"
-HATIRLATMA_GUN_ESIGI = 14
 
 BIST_TICKERS = [
     "AEFES","AGHOL","AKBNK","AKSA","AKSEN","ALARK","ALFAS","ALTNY",
@@ -104,109 +98,6 @@ BIST_TICKERS = [
     "YYAPI","YYLGD","ZEDUR","ZRGYO"
 ]
 BIST_STOCK_LIST = [f"{t}.IS" for t in BIST_TICKERS]
-
-# ======================================================================
-# 🗄️ SQLITE TEKRAR ÖNLEME (HAFIZA) YÖNETİCİSİ
-# ======================================================================
-def get_db_connection():
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS sent_signals (
-            ticker TEXT,
-            strategy TEXT,
-            signal_date TEXT,
-            PRIMARY KEY (ticker, strategy, signal_date)
-        )
-    """)
-    conn.commit()
-    return conn
-
-def signal_already_sent(conn, ticker: str, strategy: str) -> bool:
-    today = pd.Timestamp.now().strftime("%Y-%m-%d")
-    cursor = conn.cursor()
-    cursor.execute("""
-        SELECT 1 FROM sent_signals
-        WHERE ticker = ? AND strategy = ? AND signal_date = ?
-    """, (ticker, strategy, today))
-    return cursor.fetchone() is not None
-
-def mark_signal_sent(conn, ticker: str, strategy: str):
-    today = pd.Timestamp.now().strftime("%Y-%m-%d")
-    cursor = conn.cursor()
-    cursor.execute("""
-        INSERT OR IGNORE INTO sent_signals (ticker, strategy, signal_date)
-        VALUES (?, ?, ?)
-    """, (ticker, strategy, today))
-    conn.commit()
-
-# ======================================================================
-# 📚 GECMIS.MD HAFIZA VE SON 14 GÜN HATIRLATMA YÖNETİCİSİ
-# ======================================================================
-def gecmis_dosyasini_hazirla(path: str = GECMIS_DOSYASI):
-    if not os.path.exists(path):
-        with open(path, "w", encoding="utf-8") as f:
-            f.write("# 📊 BIST Sinyal Geçmişi (Son 14 Gün Hafızası)\n\n")
-            f.write("| Tarih | Hisse | Strateji | Fiyat (TL) |\n")
-            f.write("| :--- | :--- | :--- | ---: |\n")
-
-def gecmis_kayitlari_oku(path: str = GECMIS_DOSYASI) -> list[dict]:
-    gecmis_dosyasini_hazirla(path)
-    kayitlar = []
-    satir_deseni = re.compile(
-        r"^\|\s*(\d{4}-\d{2}-\d{2}(?:\s+\d{2}:\d{2})?)\s*\|\s*([A-Z0-9]+)\s*\|\s*(.+?)\s*\|\s*([0-9.,]+)\s*\|$"
-    )
-    with open(path, "r", encoding="utf-8") as f:
-        for satir in f:
-            m = satir_deseni.match(satir.strip())
-            if not m:
-                continue
-            tarih_str, ticker, strateji, fiyat_str = m.groups()
-            try:
-                dt = datetime.strptime(tarih_str, "%Y-%m-%d %H:%M")
-            except ValueError:
-                dt = datetime.strptime(tarih_str, "%Y-%m-%d")
-            try:
-                fiyat = float(fiyat_str.replace(".", "").replace(",", "."))
-            except ValueError:
-                fiyat = 0.0
-            kayitlar.append({
-                "tarih_str": tarih_str,
-                "dt": dt,
-                "ticker": ticker.strip().upper(),
-                "strateji": strateji.strip(),
-                "fiyat": fiyat,
-            })
-    return kayitlar
-
-def farkli_strateji_hatirlatmasi_bul(
-    ticker: str,
-    yeni_strateji: str,
-    gun_esigi: int = HATIRLATMA_GUN_ESIGI,
-    path: str = GECMIS_DOSYASI,
-) -> list[dict]:
-    kayitlar = gecmis_kayitlari_oku(path)
-    simdi = datetime.now()
-    sinir = simdi - timedelta(days=gun_esigi)
-    eslesmeler = []
-
-    for k in kayitlar:
-        if k["ticker"] == ticker.upper() and k["dt"] >= sinir:
-            if k["strateji"].strip() != yeni_strateji.strip():
-                gun_farki = max(0, (simdi.date() - k["dt"].date()).days)
-                eslesmeler.append({
-                    "tarih": k["tarih_str"],
-                    "gun_once": gun_farki,
-                    "strateji": k["strateji"],
-                    "fiyat": k["fiyat"],
-                })
-    return eslesmeler
-
-def gecmise_kaydet(ticker: str, strateji: str, fiyat: float, path: str = GECMIS_DOSYASI):
-    gecmis_dosyasini_hazirla(path)
-    simdi = datetime.now().strftime("%Y-%m-%d %H:%M")
-    yeni_satir = f"| {simdi} | {ticker.upper()} | {strateji} | {fiyat:.2f} |\n"
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(yeni_satir)
 
 # ======================================================================
 # 📩 TELEGRAM GÖNDERİM FONKSİYONU (429 Flood Koruma Mekanizmalı)
@@ -687,28 +578,9 @@ def get_tv_technicals_both(ticker: str):
         return None, None
 
 # ======================================================================
-# 🚀 PRO BÜLTEN KART FORMATLAYICI + 14 GÜNLÜK HAFIZA HATIRLATMASI
+# 🚀 PRO BÜLTEN KART FORMATLAYICI
 # ======================================================================
-def send_reminder_if_matched(ticker: str, strategy_title: str, price: float, tv_link: str):
-    eslesmeler = farkli_strateji_hatirlatmasi_bul(ticker, strategy_title, HATIRLATMA_GUN_ESIGI, GECMIS_DOSYASI)
-    if not eslesmeler:
-        return
-
-    satirlar = [
-        f"🔔 <b>14 GÜNLÜK HAFIZA HATIRLATMASI</b> 🔔",
-        f"🎯 <b>Hisse:</b> <a href='{tv_link}'><b>{ticker}</b></a> ({price:.2f} ₺)",
-        f"🆕 <b>Bugünkü Strateji:</b> {strategy_title}",
-        f"📚 <b>Son {HATIRLATMA_GUN_ESIGI} Gün İçinde Farklı Stratejide Çıktı:</b>",
-    ]
-    for e in eslesmeler[-5:]:
-        zaman_notu = "bugün" if e["gun_once"] == 0 else f"{e['gun_once']} gün önce"
-        satirlar.append(f"• <b>{e['strateji']}</b> — {zaman_notu} ({e['tarih']}, {e['fiyat']:.2f} ₺)")
-
-    telegram_gonder("\n".join(satirlar))
-
 def send_pro_report(strategy_title: str, ticker: str, tv_link: str, pro: dict, badge: str = "", tv_tf: str = "D"):
-    send_reminder_if_matched(ticker, strategy_title, pro["price"], tv_link)
-
     badge_line = f"<b>{badge}</b>\n" if badge else ""
     tv_d, tv_w = get_tv_technicals_both(ticker)
 
@@ -739,14 +611,11 @@ def send_pro_report(strategy_title: str, ticker: str, tv_link: str, pro: dict, b
         f"<i>ℹ️ Otomatik Akıllı Sinyal Sistemi</i>"
     )
     telegram_gonder(msg)
-    gecmise_kaydet(ticker, strategy_title, pro["price"], GECMIS_DOSYASI)
 
 # ======================================================================
 # 🚀 ANA TARAMA MOTORU
 # ======================================================================
 def run_targeted_screener():
-    gecmis_dosyasini_hazirla(GECMIS_DOSYASI)
-    conn = get_db_connection()
     print(f"🚀 Seçilen Strateji Çalıştırılıyor: {SELECTED_STRATEGY} | Hisse Sayısı: {len(BIST_STOCK_LIST)}")
     telegram_gonder(
         f"🎯 <b>Emekli Sinyal Tarama Başlatıldı.</b>\n"
@@ -772,190 +641,155 @@ def run_targeted_screener():
 
     bomba_tickers = fetch_bomba_daily_tickers()
 
-    try:
-        for i in range(0, len(BIST_STOCK_LIST), BATCH_SIZE):
-            batch = BIST_STOCK_LIST[i : i + BATCH_SIZE]
-            try:
-                data_1d = yf.download(
-                    batch,
-                    interval="1d",
-                    period="max",
-                    progress=False,
-                    group_by="ticker",
-                    auto_adjust=True,
-                    threads=False,
-                )
-                data_1wk = yf.download(
-                    batch,
-                    interval="1wk",
-                    period="max",
-                    progress=False,
-                    group_by="ticker",
-                    auto_adjust=True,
-                    threads=False,
-                )
+    for i in range(0, len(BIST_STOCK_LIST), BATCH_SIZE):
+        batch = BIST_STOCK_LIST[i : i + BATCH_SIZE]
+        try:
+            data_1d = yf.download(
+                batch,
+                interval="1d",
+                period="max",
+                progress=False,
+                group_by="ticker",
+                auto_adjust=True,
+                threads=False,
+            )
+            data_1wk = yf.download(
+                batch,
+                interval="1wk",
+                period="max",
+                progress=False,
+                group_by="ticker",
+                auto_adjust=True,
+                threads=False,
+            )
 
-                for full_ticker in batch:
-                    ticker = full_ticker.replace(".IS", "")
+            for full_ticker in batch:
+                ticker = full_ticker.replace(".IS", "")
 
-                    try:
-                        df_d = data_1d[full_ticker].dropna(how="all") if len(batch) > 1 else data_1d.dropna(how="all")
-                        if not df_d.empty:
-                            df_d = df_d.dropna(subset=["Close", "High", "Low", "Volume"])
-                    except Exception:
-                        df_d = pd.DataFrame()
+                try:
+                    df_d = data_1d[full_ticker].dropna(how="all") if len(batch) > 1 else data_1d.dropna(how="all")
+                    if not df_d.empty:
+                        df_d = df_d.dropna(subset=["Close", "High", "Low", "Volume"])
+                except Exception:
+                    df_d = pd.DataFrame()
 
-                    try:
-                        df_w = data_1wk[full_ticker].dropna(how="all") if len(batch) > 1 else data_1wk.dropna(how="all")
-                        if not df_w.empty:
-                            df_w = df_w.dropna(subset=["Close", "High", "Low", "Volume"])
-                    except Exception:
-                        df_w = pd.DataFrame()
+                try:
+                    df_w = data_1wk[full_ticker].dropna(how="all") if len(batch) > 1 else data_1wk.dropna(how="all")
+                    if not df_w.empty:
+                        df_w = df_w.dropna(subset=["Close", "High", "Low", "Volume"])
+                except Exception:
+                    df_w = pd.DataFrame()
 
-                    leda_d_signal = False
-                    leda_w_signal = False
+                leda_d_signal = False
+                leda_w_signal = False
 
-                    # 1. Uzun Vade Ralli
-                    if not df_d.empty and len(df_d) >= 180:
-                        res_r = calculate_rsi_most_matrix(df_d["Close"])
-                        if res_r["blue_cross_red_above_50"]:
-                            st_name = "💎 1. UZUN VADE RALLİ"
-                            if not signal_already_sent(conn, ticker, st_name):
-                                tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                                pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                                if pro_d:
-                                    s1_uzun_ralli.append((ticker, tv_link, pro_d, "", "D"))
-                                    mark_signal_sent(conn, ticker, st_name)
+                # 1. Uzun Vade Ralli
+                if not df_d.empty and len(df_d) >= 180:
+                    res_r = calculate_rsi_most_matrix(df_d["Close"])
+                    if res_r["blue_cross_red_above_50"]:
+                        tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                        pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                        if pro_d:
+                            s1_uzun_ralli.append((ticker, tv_link, pro_d, "", "D"))
 
-                    # 4. Üçlü Kesişim
-                    if not df_d.empty and check_triple_confluence_signal(df_d):
-                        st_name = "💥 4. ÜÇLÜ KESİŞİM (GÜNLÜK)"
-                        if not signal_already_sent(conn, ticker, st_name):
-                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                            if pro_d:
-                                s4_uclu_kesisim.append((ticker, tv_link, pro_d, "", "D"))
-                                mark_signal_sent(conn, ticker, st_name)
-                    elif not df_w.empty and check_triple_confluence_signal(df_w):
-                        st_name = "💥 4. ÜÇLÜ KESİŞİM (HAFTALIK)"
-                        if not signal_already_sent(conn, ticker, st_name):
-                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
-                            pro_w = calculate_pro_metrics(df_w, df_w, df_d)
-                            if pro_w:
-                                s4_uclu_kesisim.append((ticker, tv_link, pro_w, "", "W"))
-                                mark_signal_sent(conn, ticker, st_name)
+                # 4. Üçlü Kesişim
+                if not df_d.empty and check_triple_confluence_signal(df_d):
+                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                    pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                    if pro_d:
+                        s4_uclu_kesisim.append((ticker, tv_link, pro_d, "", "D"))
+                elif not df_w.empty and check_triple_confluence_signal(df_w):
+                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
+                    pro_w = calculate_pro_metrics(df_w, df_w, df_d)
+                    if pro_w:
+                        s4_uclu_kesisim.append((ticker, tv_link, pro_w, "", "W"))
 
-                    # LEDA KONTROLLERİ (Günlük ve Haftalık Sade)
-                    if not df_d.empty and len(df_d) >= 35:
-                        res_leda_d = calculate_leda_indicators(df_d)
-                        if res_leda_d is not None and bool(res_leda_d["buy"].iloc[-1]):
-                            leda_d_signal = True
-                            st_sade = "📊 LEDA GÜNLÜK (SADE)"
-                            if not signal_already_sent(conn, ticker, st_sade):
-                                tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                                pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                                if pro_d:
-                                    s5_leda_d_sade.append((ticker, tv_link, pro_d, "", "D"))
-                                    mark_signal_sent(conn, ticker, st_sade)
+                # LEDA KONTROLLERİ (Günlük ve Haftalık Sade)
+                if not df_d.empty and len(df_d) >= 35:
+                    res_leda_d = calculate_leda_indicators(df_d)
+                    if res_leda_d is not None and bool(res_leda_d["buy"].iloc[-1]):
+                        leda_d_signal = True
+                        tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                        pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                        if pro_d:
+                            s5_leda_d_sade.append((ticker, tv_link, pro_d, "", "D"))
 
-                    if not df_w.empty and len(df_w) >= 35:
-                        res_leda_w = calculate_leda_indicators(df_w)
-                        if res_leda_w is not None and bool(res_leda_w["buy"].iloc[-1]):
-                            leda_w_signal = True
-                            st_sade_w = "📊 LEDA HAFTALIK (SADE)"
-                            if not signal_already_sent(conn, ticker, st_sade_w):
-                                tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
-                                pro_w = calculate_pro_metrics(df_w, df_w, df_d)
-                                if pro_w:
-                                    s7_leda_w_sade.append((ticker, tv_link, pro_w, "", "W"))
-                                    mark_signal_sent(conn, ticker, st_sade_w)
+                if not df_w.empty and len(df_w) >= 35:
+                    res_leda_w = calculate_leda_indicators(df_w)
+                    if res_leda_w is not None and bool(res_leda_w["buy"].iloc[-1]):
+                        leda_w_signal = True
+                        tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
+                        pro_w = calculate_pro_metrics(df_w, df_w, df_d)
+                        if pro_w:
+                            s7_leda_w_sade.append((ticker, tv_link, pro_w, "", "W"))
 
-                    # ⭐ ÇİFTE ONAY KONTROLÜ (Hem Günlük Hem Haftalık Leda Al Sinyali)
-                    if leda_d_signal and leda_w_signal:
-                        st_double = "⭐ ÇİFTE ZAMAN DİLİMİ ONAYI (GÜNLÜK + HAFTALIK LEDA)"
-                        if not signal_already_sent(conn, ticker, st_double):
-                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
-                            pro_w = calculate_pro_metrics(df_w, df_w, df_d)
-                            if pro_w:
-                                send_pro_report(st_double, ticker, tv_link, pro_w, "⭐ GÜNLÜK & HAFTALIK ÇİFTE ONAY", "W")
-                                mark_signal_sent(conn, ticker, st_double)
+                # ⭐ ÇİFTE ONAY KONTROLÜ (Hem Günlük Hem Haftalık Leda Al Sinyali)
+                if leda_d_signal and leda_w_signal:
+                    st_double = "⭐ ÇİFTE ZAMAN DİLİMİ ONAYI (GÜNLÜK + HAFTALIK LEDA)"
+                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
+                    pro_w = calculate_pro_metrics(df_w, df_w, df_d)
+                    if pro_w:
+                        send_pro_report(st_double, ticker, tv_link, pro_w, "⭐ GÜNLÜK & HAFTALIK ÇİFTE ONAY", "W")
 
-                    # HU KONTROLÜ (Sade - Günlük)
-                    if not df_d.empty and check_hu_cross_signal(df_d):
-                        st_hu_sade = "💎 HU GÜNLÜK (SADE)"
-                        if not signal_already_sent(conn, ticker, st_hu_sade):
-                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                            if pro_d:
-                                s9_hu_d_sade.append((ticker, tv_link, pro_d, "", "D"))
-                                mark_signal_sent(conn, ticker, st_hu_sade)
+                # HU KONTROLÜ (Sade - Günlük)
+                if not df_d.empty and check_hu_cross_signal(df_d):
+                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                    pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                    if pro_d:
+                        s9_hu_d_sade.append((ticker, tv_link, pro_d, "", "D"))
 
-                    # MAVİLİM KONTROLÜ (Sade - Haftalık)
-                    if not df_w.empty and check_mavilim_signal(df_w):
-                        st_mav_sade = "🌊 MAVİLİM HAFTALIK (SADE)"
-                        if not signal_already_sent(conn, ticker, st_mav_sade):
-                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
-                            pro_w = calculate_pro_metrics(df_w, df_w, df_d)
-                            if pro_w:
-                                s11_mav_w_sade.append((ticker, tv_link, pro_w, "", "W"))
-                                mark_signal_sent(conn, ticker, st_mav_sade)
+                # MAVİLİM KONTROLÜ (Sade - Haftalık)
+                if not df_w.empty and check_mavilim_signal(df_w):
+                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=W"
+                    pro_w = calculate_pro_metrics(df_w, df_w, df_d)
+                    if pro_w:
+                        s11_mav_w_sade.append((ticker, tv_link, pro_w, "", "W"))
 
-                    # 7. BOMBA GÜNLÜK
-                    if not df_d.empty and ticker.upper() in bomba_tickers:
-                        st_bomba = "💣 7. BOMBA GÜNLÜK"
-                        if not signal_already_sent(conn, ticker, st_bomba):
-                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                            if pro_d:
-                                s7_bomba_d_sade.append((ticker, tv_link, pro_d, "", "D"))
-                                mark_signal_sent(conn, ticker, st_bomba)
+                # 7. BOMBA GÜNLÜK
+                if not df_d.empty and ticker.upper() in bomba_tickers:
+                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                    pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                    if pro_d:
+                        s7_bomba_d_sade.append((ticker, tv_link, pro_d, "", "D"))
 
-                    # 📈 GÜNLÜK (1G) SARI 30 KESİŞİM + MACD (<0) SİNYAL YUKARI KESİŞİM AL
-                    if not df_d.empty and check_daily_sari30_macd_below_zero_al(df_d):
-                        st_sari30_macd = "📈 1G SARI (30) KESİŞİM + MACD (<0) AL"
-                        if not signal_already_sent(conn, ticker, st_sari30_macd):
-                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                            if pro_d:
-                                s_gunluk_sari30_macd0.append((ticker, tv_link, pro_d, "📈 Sinyal: AL (1G Sarı>30 & MACD<0)", "D"))
-                                mark_signal_sent(conn, ticker, st_sari30_macd)
+                # 📈 GÜNLÜK (1G) SARI 30 KESİŞİM + MACD (<0) SİNYAL YUKARI KESİŞİM AL
+                if not df_d.empty and check_daily_sari30_macd_below_zero_al(df_d):
+                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                    pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                    if pro_d:
+                        s_gunluk_sari30_macd0.append((ticker, tv_link, pro_d, "📈 Sinyal: AL (1G Sarı>30 & MACD<0)", "D"))
 
-                    # 🔵 9. GÜNLÜK MOV40 > 30 YUKARI KESİŞİM
-                    matched_mov40, mov40_info, _ = check_daily_mov40_cross_30_up(df_d)
-                    if matched_mov40 and mov40_info:
-                        st_mov40_30 = "🔵 9. MOV40 > 30 YUKARI KESİŞİM (1G)"
-                        if not signal_already_sent(conn, ticker, st_mov40_30):
-                            tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
-                            pro_d = calculate_pro_metrics(df_d, df_w, df_d)
-                            if pro_d:
-                                badge_mov40 = f"🔵 MOV40: {mov40_info['mov40_prev']:.2f} → {mov40_info['mov40_curr']:.2f} (>30)"
-                                s9_mov40_30_up.append((ticker, tv_link, pro_d, badge_mov40, "D"))
-                                mark_signal_sent(conn, ticker, st_mov40_30)
+                # 🔵 9. GÜNLÜK MOV40 > 30 YUKARI KESİŞİM
+                matched_mov40, mov40_info, _ = check_daily_mov40_cross_30_up(df_d)
+                if matched_mov40 and mov40_info:
+                    tv_link = f"https://www.tradingview.com/chart/?symbol=BIST%3A{ticker}&interval=D"
+                    pro_d = calculate_pro_metrics(df_d, df_w, df_d)
+                    if pro_d:
+                        badge_mov40 = f"🔵 MOV40: {mov40_info['mov40_prev']:.2f} → {mov40_info['mov40_curr']:.2f} (>30)"
+                        s9_mov40_30_up.append((ticker, tv_link, pro_d, badge_mov40, "D"))
 
-            except Exception as e:
-                print(f"Batch Hatası: {e}", file=sys.stderr)
-                traceback.print_exc()
+        except Exception as e:
+            print(f"Batch Hatası: {e}", file=sys.stderr)
+            traceback.print_exc()
 
-            time.sleep(DELAY_BETWEEN_BATCHES)
+        time.sleep(DELAY_BETWEEN_BATCHES)
 
-        def report_strategy(title: str, items: list):
-            if items:
-                for ticker, tv_link, pro, badge, tv_tf in items:
-                    send_pro_report(title, ticker, tv_link, pro, badge, tv_tf)
+    def report_strategy(title: str, items: list):
+        if items:
+            for ticker, tv_link, pro, badge, tv_tf in items:
+                send_pro_report(title, ticker, tv_link, pro, badge, tv_tf)
 
-        report_strategy("1️⃣ RALLİ BAŞLANGIÇ", s1_uzun_ralli)
-        report_strategy("2️⃣ ÜÇLÜ KESİŞİM", s4_uclu_kesisim)
-        report_strategy("3️⃣ LEDA GÜNLÜK", s5_leda_d_sade)
-        report_strategy("4️⃣ LEDA HAFTALIK", s7_leda_w_sade)
-        report_strategy("5️⃣ HU GÜNLÜK", s9_hu_d_sade)
-        report_strategy("6️⃣ MAVİLİM HAFTALIK", s11_mav_w_sade)
-        report_strategy("7️⃣ BOMBA GÜNLÜK", s7_bomba_d_sade)
-        report_strategy("8️⃣ ÖZEL AL", s_gunluk_sari30_macd0)
-        report_strategy("9️⃣ MOV40 > 30 (1G)", s9_mov40_30_up)
+    report_strategy("1️⃣ RALLİ BAŞLANGIÇ", s1_uzun_ralli)
+    report_strategy("2️⃣ ÜÇLÜ KESİŞİM", s4_uclu_kesisim)
+    report_strategy("3️⃣ LEDA GÜNLÜK", s5_leda_d_sade)
+    report_strategy("4️⃣ LEDA HAFTALIK", s7_leda_w_sade)
+    report_strategy("5️⃣ HU GÜNLÜK", s9_hu_d_sade)
+    report_strategy("6️⃣ MAVİLİM HAFTALIK", s11_mav_w_sade)
+    report_strategy("7️⃣ BOMBA GÜNLÜK", s7_bomba_d_sade)
+    report_strategy("8️⃣ ÖZEL AL", s_gunluk_sari30_macd0)
+    report_strategy("9️⃣ MOV40 > 30 (1G)", s9_mov40_30_up)
 
-        telegram_gonder("🏁 <b>Pro Tarama Tamamlandı.</b>")
-    finally:
-        conn.close()
+    telegram_gonder("🏁 <b>Pro Tarama Tamamlandı.</b>")
 
 if __name__ == "__main__":
     run_targeted_screener()
